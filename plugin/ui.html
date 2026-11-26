@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>figma-loop</title>
+		<style>
+			:root {
+				color-scheme: light dark;
+			}
+			html,
+			body {
+				overflow: hidden;
+			}
+			body {
+				margin: 0;
+				padding: 12px;
+				font:
+					12px/1.4 system-ui,
+					-apple-system,
+					'Segoe UI',
+					sans-serif;
+			}
+			h1 {
+				font-size: 12px;
+				font-weight: 600;
+				margin: 0 0 10px;
+			}
+			.row {
+				display: flex;
+				gap: 8px;
+				margin-bottom: 8px;
+			}
+			button {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 8px;
+				flex: 1;
+				padding: 6px 10px;
+				font: inherit;
+				cursor: pointer;
+				border: 1px solid rgba(0, 0, 0, 0.15);
+				border-radius: 4px;
+				background: rgba(0, 0, 0, 0.04);
+			}
+			button:hover:not(:disabled) {
+				background: rgba(0, 0, 0, 0.08);
+			}
+			button:disabled {
+				opacity: 0.45;
+				cursor: default;
+			}
+			button svg {
+				width: 16px;
+				height: 16px;
+				flex: none;
+			}
+			/* Square icon-only buttons (e.g. the Goto button next to the URL
+			   input) opt out of the default `flex: 1` so they don't stretch. */
+			button.icon_btn {
+				flex: 0 0 auto;
+				padding: 6px;
+				width: 28px;
+			}
+			input[type='text'] {
+				flex: 1;
+				min-width: 0;
+				padding: 6px 10px;
+				font: inherit;
+				border: 1px solid rgba(0, 0, 0, 0.15);
+				border-radius: 4px;
+				background: rgba(0, 0, 0, 0.04);
+				outline: none;
+			}
+			input[type='text']:focus {
+				border-color: rgba(0, 0, 0, 0.3);
+			}
+			/* Long button labels (e.g. "Copy 750:2556,870:2436,…") get
+			   truncated with an ellipsis instead of overflowing the row.
+			   `min-width: 0` is the flex-child trick that lets the span
+			   shrink below its intrinsic width so `text-overflow` engages. */
+			button span {
+				min-width: 0;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			/* Class names inside button labels (e.g. `.foo` in the Sync
+			   button) render monospace so they read as code. */
+			button code {
+				font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+				font-size: 0.95em;
+			}
+			.run_info {
+				margin: 4px 0 6px;
+			}
+			.status {
+				min-height: 16px;
+				font-style: italic;
+				opacity: 0.7;
+			}
+			/* The dump copy is a fallback since `npm run figma:pull` refreshes the
+			   dump without the plugin, so its row sits last and stays quiet. */
+			.row.quiet {
+				align-items: center;
+				margin-top: 4px;
+				font-size: 11px;
+				opacity: 0.7;
+			}
+			.row.quiet button {
+				flex: 0 1 auto;
+				padding: 2px 6px;
+				border-color: transparent;
+				background: transparent;
+			}
+			.row.quiet button svg {
+				width: 12px;
+				height: 12px;
+			}
+		</style>
+	</head>
+	<body>
+		<h1 id="title">figma-loop</h1>
+		<div class="row">
+			<input id="goto" type="text" placeholder="URL, node IDs, or component name. Enter to select" autocomplete="off" spellcheck="false" />
+			<button id="gotoBtn" class="icon_btn" title="Select & scroll into view">
+				<!-- Fluent UI System Icons — Target 16 regular (MIT). https://github.com/microsoft/fluentui-system-icons -->
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<path
+						d="M8 9C8.55229 9 9 8.55229 9 8C9 7.44772 8.55229 7 8 7C7.44772 7 7 7.44772 7 8C7 8.55229 7.44772 9 8 9ZM4.5 8C4.5 6.067 6.067 4.5 8 4.5C9.933 4.5 11.5 6.067 11.5 8C11.5 9.933 9.933 11.5 8 11.5C6.067 11.5 4.5 9.933 4.5 8ZM8 5.5C6.61929 5.5 5.5 6.61929 5.5 8C5.5 9.38071 6.61929 10.5 8 10.5C9.38071 10.5 10.5 9.38071 10.5 8C10.5 6.61929 9.38071 5.5 8 5.5ZM2 8.00066C2 4.68658 4.68658 2 8.00066 2C11.3147 2 14.0013 4.68658 14.0013 8.00066C14.0013 11.3147 11.3147 14.0013 8.00066 14.0013C4.68658 14.0013 2 11.3147 2 8.00066ZM8.00066 3C5.23887 3 3 5.23887 3 8.00066C3 10.7624 5.23887 13.0013 8.00066 13.0013C10.7624 13.0013 13.0013 10.7624 13.0013 8.00066C13.0013 5.23887 10.7624 3 8.00066 3Z"
+						fill="currentColor"
+					/>
+				</svg>
+			</button>
+		</div>
+		<div class="row" style="display: none">
+			<!-- Hidden but kept wired — flip the row's `display: none` off to re-enable.
+			     Walks every node and copies a Markdown report of which styles are bound
+			     where. Useful for finding orphan / mis-named library styles. -->
+			<button id="auditStyles" title="Walk every node and copy a Markdown report of which styles are bound where. Useful for finding orphan / mis-named library styles.">
+				<!-- Fluent UI System Icons — Search Info 16 regular (MIT). https://github.com/microsoft/fluentui-system-icons -->
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<path
+						d="M7 1.5a5.5 5.5 0 1 0 3.434 9.793l3.387 3.387a.75.75 0 1 0 1.06-1.06l-3.387-3.388A5.5 5.5 0 0 0 7 1.5ZM3 7a4 4 0 1 1 8 0 4 4 0 0 1-8 0Zm4-2.25a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM7.75 9V7.25a.75.75 0 0 0-1.5 0V9a.75.75 0 0 0 1.5 0Z"
+						fill="currentColor"
+					/>
+				</svg>
+				<span>Audit style usage</span>
+			</button>
+		</div>
+		<div class="row">
+			<!-- Enabled only when the sole current selection is a `.`-prefixed
+			     "class layer" (Rule 1 in figma.instructions.md). Action body
+			     lives in `class-layer-sync.ts`. -->
+			<button id="classSync" disabled title="Sync the selected .foo layer's styling to every other layer with the same name">
+				<!-- Fluent UI System Icons — Tag 16 regular (MIT). https://github.com/microsoft/fluentui-system-icons -->
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<path
+						d="M2 4.5A2.5 2.5 0 0 1 4.5 2h2.379a2.5 2.5 0 0 1 1.767.732l5.121 5.121a2.5 2.5 0 0 1 0 3.536l-2.378 2.378a2.5 2.5 0 0 1-3.536 0L2.732 8.646A2.5 2.5 0 0 1 2 6.879V4.5ZM4.5 3A1.5 1.5 0 0 0 3 4.5v2.379a1.5 1.5 0 0 0 .44 1.06l5.12 5.122a1.5 1.5 0 0 0 2.122 0l2.378-2.378a1.5 1.5 0 0 0 0-2.122L7.939 3.439A1.5 1.5 0 0 0 6.879 3H4.5ZM6 5.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0Z"
+						fill="currentColor"
+					/>
+				</svg>
+				<span id="classSyncLabel">Sync</span>
+			</button>
+		</div>
+		<div class="row">
+			<button id="copyIds" disabled title="Copies the selected layers' node ids in CLI-compatible form (comma-separated)">
+				<!-- Fluent UI System Icons — Copy 16 regular (MIT). https://github.com/microsoft/fluentui-system-icons -->
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<path
+						d="M4.00029 4.08525L4 10.5C4 11.8255 5.03154 12.91 6.33562 12.9947L6.5 13L10.9144 13.0007C10.7083 13.5829 10.1528 14 9.5 14H6C4.34315 14 3 12.6569 3 11V5.5C3 4.84678 3.41754 4.29109 4.00029 4.08525ZM11.5 2C12.3284 2 13 2.67157 13 3.5V10.5C13 11.3284 12.3284 12 11.5 12H6.5C5.67157 12 5 11.3284 5 10.5V3.5C5 2.67157 5.67157 2 6.5 2H11.5ZM11.5 3H6.5C6.22386 3 6 3.22386 6 3.5V10.5C6 10.7761 6.22386 11 6.5 11H11.5C11.7761 11 12 10.7761 12 10.5V3.5C12 3.22386 11.7761 3 11.5 3Z"
+						fill="currentColor"
+					/>
+				</svg>
+				<span id="copyIdsLabel">Copy selection IDs</span>
+			</button>
+		</div>
+		<!-- Says what Run will do. The script slot is plugin/figma-execution.ts, filled by an agent. -->
+		<p class="run_info" id="runInfo">No script queued. An agent queues one in plugin/figma-execution.ts; it shows here before it can run.</p>
+		<div class="row">
+			<button id="runScript" disabled>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<path d="M5 3.5v9l7.5-4.5L5 3.5Z" stroke="currentColor" stroke-linejoin="round" />
+				</svg>
+				<span id="runScriptLabel">No script queued</span>
+			</button>
+		</div>
+		<div class="row quiet">
+			<span>Fallback for <code>npm run figma:pull</code>:</span>
+			<!-- File-type icons from vscode-icons (MIT). https://github.com/vscode-icons/vscode-icons -->
+			<button id="copyJson">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
+					<path
+						d="M4.014,14.976a2.51,2.51,0,0,0,1.567-.518A2.377,2.377,0,0,0,6.386,13.1,15.261,15.261,0,0,0,6.6,10.156q.012-2.085.075-2.747a5.236,5.236,0,0,1,.418-1.686,3.025,3.025,0,0,1,.755-1.018A3.046,3.046,0,0,1,9,4.125,6.762,6.762,0,0,1,10.544,4h.7V5.96h-.387a2.338,2.338,0,0,0-1.723.468A3.4,3.4,0,0,0,8.709,8.52a36.054,36.054,0,0,1-.137,4.133a4.734,4.734,0,0,1-.768,2.06A4.567,4.567,0,0,1,6.1,16a3.809,3.809,0,0,1,1.992,1.754a8.861,8.861,0,0,1,.618,3.865q0,2.435.05,2.9A1.755,1.755,0,0,0,9.264,25.7a2.639,2.639,0,0,0,1.592.337h.387V28h-.7a5.655,5.655,0,0,1-1.773-.2,2.97,2.97,0,0,1-1.324-.93,3.353,3.353,0,0,1-.681-1.63A24.175,24.175,0,0,1,6.6,22.006,16.469,16.469,0,0,0,6.386,18.9a2.408,2.408,0,0,0-.805-1.361,2.489,2.489,0,0,0-1.567-.524Z"
+						fill="#f5de19"
+					/>
+					<path
+						d="M27.986,17.011a2.489,2.489,0,0,0-1.567.524,2.408,2.408,0,0,0-.805,1.361,16.469,16.469,0,0,0-.212,3.109,24.175,24.175,0,0,1-.169,3.234,3.353,3.353,0,0,1-.681,1.63,2.97,2.97,0,0,1-1.324.93,5.655,5.655,0,0,1-1.773.2h-.7V26.04h.387a2.639,2.639,0,0,0,1.592-.337,1.755,1.755,0,0,0,.506-1.186q.05-.462.05-2.9a8.861,8.861,0,0,1,.618-3.865A3.809,3.809,0,0,1,25.9,16a4.567,4.567,0,0,1-1.7-1.286,4.734,4.734,0,0,1-.768-2.06,36.054,36.054,0,0,1-.137-4.133a3.4,3.4,0,0,0-.425-2.092,2.338,2.338,0,0,0-1.723-.468h-.387V4h.7A6.762,6.762,0,0,1,23,4.125a3.046,3.046,0,0,1,1.149.581,3.025,3.025,0,0,1,.755,1.018,5.236,5.236,0,0,1,.418,1.686q.062.662.075,2.747a15.261,15.261,0,0,0,.212,2.947,2.377,2.377,0,0,0,.805,1.355,2.51,2.51,0,0,0,1.567.518Z"
+						fill="#f5de19"
+					/>
+				</svg>
+				<span>Copy figma_dump.json</span>
+			</button>
+			<button id="copyCss" class="icon_btn" title="Copy design_tokens_raw.css">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
+					<path fill="#639" d="M1.995 1.994h23.52a4.48 4.48 0 0 1 4.48 4.48v19.04a4.48 4.48 0 0 1-4.48 4.48H6.475a4.48 4.48 0 0 1-4.48-4.48Z" />
+					<path
+						fill="#fff"
+						d="M9.079 24.87v-4.704c0-1.876 1.204-2.884 3.024-2.884 1.792-.028 2.912 1.148 2.856 3.136h-2.072c.056-.756-.28-1.316-.84-1.288-.7 0-.896.476-.896 1.372v4.088c0 .868.28 1.288.896 1.316.644 0 .896-.644.84-1.372h2.072c.112 2.044-1.176 3.248-2.996 3.22-1.764 0-2.884-.98-2.884-2.884zm6.636-.336h1.932c.028.896.308 1.456.924 1.456.616 0 .84-.364.84-1.204 0-.7-.308-1.092-1.064-1.456l-.728-.336c-1.288-.616-1.82-1.372-1.82-2.884 0-1.68 1.064-2.856 2.8-2.856 1.736 0 2.66 1.204 2.688 3.164h-1.876c0-.812-.168-1.372-.784-1.372-.56 0-.84.28-.84.98s.252.98.924 1.26l.672.308c1.428.672 2.044 1.54 2.044 3.164 0 1.932-1.092 2.996-2.884 2.996-1.792 0-2.8-1.232-2.828-3.22zm6.328 0h1.96c0 .896.308 1.456.896 1.456.588 0 .84-.364.84-1.204 0-.7-.28-1.092-1.064-1.456l-.728-.336c-1.288-.616-1.792-1.372-1.792-2.884 0-1.68 1.036-2.856 2.8-2.856 1.764 0 2.632 1.204 2.688 3.164h-1.876c-.028-.812-.196-1.372-.812-1.372-.56 0-.812.28-.812.98s.224.98.896 1.26l.7.308c1.4.672 2.016 1.54 2.016 3.164 0 1.932-1.092 2.996-2.884 2.996-1.792 0-2.8-1.232-2.828-3.22z"
+					/>
+				</svg>
+			</button>
+		</div>
+		<div class="status" id="status"></div>
+
+		<script>
+			// Live mirror of `figma.currentPage.selection` (ids + names).
+			// Updated each time the sandbox posts a `selection` message;
+			// powers the "Copy selection IDs" button, its enabled state,
+			// and the contextual class-layer action.
+			let selectionIds = [];
+			let selectionNames = [];
+
+			// Mirror of `isClassLayer` in `class-layer-sync.ts` — kept
+			// trivial so the two stay in sync. The sandbox re-validates
+			// before running, so a drift here is at worst a UX issue, not
+			// a correctness one.
+			function isClassLayerName(name) {
+				if (typeof name !== 'string') return false;
+				const t = name.trim();
+				return t.length > 1 && t.startsWith('.');
+			}
+
+			/* When the goto input holds a non-id query (a component name),
+			   we ask the sandbox to find matching components / component-sets.
+			   `searchTimer` debounces input events so we don't spam the
+			   sandbox per keystroke; `lastSearchResult` caches the most
+			   recent hit so Enter can resolve a name to a node id without
+			   another round-trip; `pendingGotoAfterSearch` lets Enter
+			   "queue" a goto when the user submits before the debounce
+			   has fired the search. */
+			let searchTimer = null;
+			let lastSearchResult = null;
+			let pendingGotoAfterSearch = false;
+
+			const $goto = document.getElementById('goto');
+			const $gotoBtn = document.getElementById('gotoBtn');
+			const $json = document.getElementById('copyJson');
+			const $css = document.getElementById('copyCss');
+			const $audit = document.getElementById('auditStyles');
+			const $copyIds = document.getElementById('copyIds');
+			const $copyIdsLabel = document.getElementById('copyIdsLabel');
+			const $classSync = document.getElementById('classSync');
+			const $classSyncLabel = document.getElementById('classSyncLabel');
+			const $status = document.getElementById('status');
+			const $run = document.getElementById('runScript');
+			const $runLabel = document.getElementById('runScriptLabel');
+			const $runInfo = document.getElementById('runInfo');
+			// Set from the sandbox's `script` message; cleared after a successful run so a script runs once per opening.
+			let scriptQueued = false;
+
+			// Sandbox → UI: the sandbox replies to JSON/CSS requests and
+			// streams `selection` messages on every Figma selection change.
+			onmessage = (event) => {
+				const msg = event.data && event.data.pluginMessage;
+				if (!msg) return;
+				if (msg.type === 'result') {
+					$json.disabled = false;
+					$css.disabled = false;
+					$audit.disabled = false;
+					if (msg.kind === 'execute' && !msg.error) {
+						scriptQueued = false;
+						$runLabel.textContent = 'Script ran';
+						$runInfo.textContent = 'The script has run; its summary is below and in the console. To run a newly queued script, reopen the plugin.';
+					}
+					$run.disabled = !scriptQueued;
+					refreshclassSyncEnabled();
+					if (msg.error) {
+						$status.textContent = (msg.kind === 'execute' ? 'Script failed: ' : msg.kind + ' build failed: ') + msg.error;
+						return;
+					}
+					/* The class-layer action's result may or may not carry
+					   a clipboard payload — when `content` is absent, just
+					   surface the summary in the status bar. Other kinds
+					   (json/css/audit) always produce content. */
+					if (msg.content) {
+						/* Summary (var/style counts) goes through copy() so the
+						   "Copied" confirmation and the build stats land in the
+						   status line together — otherwise the latter would be
+						   overwritten by "Copied" the moment it appears. */
+						copy(msg.content, msg.kind.toUpperCase(), msg.summary);
+					} else {
+						$status.textContent = msg.summary || msg.kind + ' done';
+					}
+				} else if (msg.type === 'script') {
+					scriptQueued = typeof msg.title === 'string' && msg.title.length > 0;
+					$run.disabled = !scriptQueued;
+					$runLabel.textContent = scriptQueued ? 'Run: ' + msg.title : 'No script queued';
+					if (scriptQueued) {
+						const what = typeof msg.description === 'string' && msg.description ? msg.description : 'the script does not say what it changes; ask the agent before running it.';
+						$runInfo.textContent = 'Saves a checkpoint named "Before: ' + msg.title + '", then ' + what;
+					}
+				} else if (msg.type === 'selection') {
+					selectionIds = Array.isArray(msg.ids) ? msg.ids : [];
+					selectionNames = Array.isArray(msg.names) ? msg.names : [];
+					const n = selectionIds.length;
+					$copyIds.disabled = n === 0;
+					/* Show what would actually be copied. Long lists get
+					   ellipsised by CSS — the underlying ids stay intact in
+					   `selectionIds` so the click handler copies the full set. */
+					$copyIdsLabel.textContent = n === 0 ? 'Copy selection IDs' : 'Copy ' + selectionIds.join(',');
+					refreshclassSyncEnabled();
+				} else if (msg.type === 'goto-result') {
+					if (msg.error) {
+						$status.textContent = 'Goto failed: ' + msg.error;
+						return;
+					}
+					/* The selection + viewport zoom is its own visual feedback,
+					   so we stay silent on a clean hit. Only surface the
+					   exceptions: a page switch (worth flagging) and any ids
+					   we couldn't resolve. */
+					const parts = [];
+					if (msg.crossPage) parts.push('Switched to "' + msg.crossPage + '"');
+					if (msg.missing && msg.missing.length) parts.push('not found: ' + msg.missing.join(','));
+					if (parts.length === 0 && !msg.selected) parts.push('Nothing to select');
+					$status.textContent = parts.join(' — ');
+				} else if (msg.type === 'search-result') {
+					/* Drop late results from a query the user has since
+					   edited — staleness check is on the trimmed input so we
+					   don't get tripped up by trailing whitespace. */
+					if (msg.query !== $goto.value.trim()) return;
+					if (msg.error) {
+						lastSearchResult = null;
+						pendingGotoAfterSearch = false;
+						$status.textContent = 'Search failed: ' + msg.error;
+						return;
+					}
+					const matches = Array.isArray(msg.matches) ? msg.matches : [];
+					if (matches.length === 0) {
+						lastSearchResult = null;
+						pendingGotoAfterSearch = false;
+						$status.textContent = 'Not found: ' + msg.query;
+						return;
+					}
+					lastSearchResult = { query: msg.query, match: matches[0], count: matches.length };
+					if (pendingGotoAfterSearch) {
+						pendingGotoAfterSearch = false;
+						const m = matches[0];
+						$status.textContent = 'Selecting ' + m.name + '…';
+						parent.postMessage({ pluginMessage: { type: 'goto', ids: [m.id] } }, '*');
+					} else {
+						const m = matches[0];
+						const more = matches.length > 1 ? ' (+' + (matches.length - 1) + ' more)' : '';
+						$status.textContent = 'Found: ' + m.name + ' [' + (m.type === 'COMPONENT_SET' ? 'set' : 'component') + ']' + more + ' — Enter to select';
+					}
+				}
+			};
+
+			/* Parse a Figma URL or comma-separated id list into colon-form ids.
+			   URL: pull `node-id=...` (Figma uses dash form there) and normalise.
+			   Bare list: split + normalise. Anything else returns []. */
+			function parseGoto(input) {
+				const trimmed = input.trim();
+				if (!trimmed) return [];
+				try {
+					const url = new URL(trimmed);
+					if (/(^|\.)figma\.com$/i.test(url.hostname)) {
+						const raw = url.searchParams.get('node-id') || url.searchParams.get('nodeId');
+						if (!raw) return [];
+						return raw
+							.split(',')
+							.map((s) => s.trim().replace(/-/g, ':'))
+							.filter(Boolean);
+					}
+				} catch (e) {
+					/* not a URL — fall through to id-list parsing */
+				}
+				return trimmed
+					.split(',')
+					.map((s) => s.trim().replace(/-/g, ':'))
+					.filter(Boolean);
+			}
+
+			/* Decide whether the input is an id-shaped goto target (URL or
+			   a comma list of `123:456` / `I123;456`-style ids) or a free-text
+			   component name we should search for. The id check is strict so
+			   that names containing colons (rare but possible — `Button: primary`)
+			   still fall through to the search path. */
+			function looksLikeIds(input) {
+				const trimmed = input.trim();
+				if (!trimmed) return false;
+				try {
+					const url = new URL(trimmed);
+					if (/(^|\.)figma\.com$/i.test(url.hostname)) return true;
+				} catch (e) {
+					/* not a URL — keep going */
+				}
+				return trimmed.split(',').every((s) => /^I?[\d:;-]+$/.test(s.trim()));
+			}
+
+			function scheduleSearch() {
+				const value = $goto.value.trim();
+				lastSearchResult = null;
+				if (searchTimer) {
+					clearTimeout(searchTimer);
+					searchTimer = null;
+				}
+				if (!value) {
+					$status.textContent = '';
+					return;
+				}
+				if (looksLikeIds(value)) {
+					$status.textContent = '';
+					return;
+				}
+				searchTimer = setTimeout(() => {
+					searchTimer = null;
+					$status.textContent = 'Searching…';
+					parent.postMessage({ pluginMessage: { type: 'search', query: value } }, '*');
+				}, 250);
+			}
+
+			function submitGoto() {
+				const value = $goto.value.trim();
+				if (!value) {
+					$status.textContent = 'No node ids or component name in input';
+					return;
+				}
+				if (looksLikeIds(value)) {
+					const ids = parseGoto(value);
+					if (ids.length === 0) {
+						$status.textContent = 'No node ids found in input';
+						return;
+					}
+					pendingGotoAfterSearch = false;
+					$status.textContent = 'Selecting ' + ids.length + ' node' + (ids.length === 1 ? '' : 's') + '…';
+					parent.postMessage({ pluginMessage: { type: 'goto', ids } }, '*');
+					return;
+				}
+				if (lastSearchResult && lastSearchResult.query === value) {
+					pendingGotoAfterSearch = false;
+					const m = lastSearchResult.match;
+					$status.textContent = 'Selecting ' + m.name + '…';
+					parent.postMessage({ pluginMessage: { type: 'goto', ids: [m.id] } }, '*');
+					return;
+				}
+				/* No resolution yet — fire the search now and remember to
+				   auto-goto when its result arrives. */
+				if (searchTimer) {
+					clearTimeout(searchTimer);
+					searchTimer = null;
+				}
+				pendingGotoAfterSearch = true;
+				$status.textContent = 'Searching…';
+				parent.postMessage({ pluginMessage: { type: 'search', query: value } }, '*');
+			}
+
+			$goto.addEventListener('input', scheduleSearch);
+			$goto.addEventListener('keydown', (e) => {
+				if (e.key !== 'Enter') return;
+				e.preventDefault();
+				submitGoto();
+			});
+			$gotoBtn.onclick = submitGoto;
+
+			/* Ask the sandbox to (re-)build a payload and post it back.
+			 * The user can change variables / styles in Figma while the
+			 * plugin window is open, so we always recompute on click —
+			 * cached output would silently lag behind the file. */
+			function request(kind) {
+				$json.disabled = true;
+				$css.disabled = true;
+				$audit.disabled = true;
+				$status.textContent = 'Building ' + kind + '…';
+				parent.postMessage({ pluginMessage: { type: 'request', kind } }, '*');
+			}
+
+			async function copy(text, label, summary) {
+				const okMessage = summary ? 'Copied — ' + summary : 'Copied';
+				try {
+					await navigator.clipboard.writeText(text);
+					$status.textContent = okMessage;
+				} catch (err) {
+					// Fallback for environments where the async clipboard API isn't
+					// available (older Figma Desktop builds, sandboxed contexts, …):
+					// route through a hidden textarea + execCommand.
+					try {
+						const ta = document.createElement('textarea');
+						ta.value = text;
+						ta.style.position = 'fixed';
+						ta.style.opacity = '0';
+						document.body.appendChild(ta);
+						ta.select();
+						document.execCommand('copy');
+						ta.remove();
+						$status.textContent = okMessage;
+					} catch (err2) {
+						$status.textContent = label + ' copy failed: ' + (err2.message || err2);
+					}
+				}
+			}
+
+			/* Enable the class-layer action only when the current selection
+			   is exactly one node and its name is `.something`. The label
+			   surfaces the class name so the user sees what they'll act on
+			   before clicking. */
+			function refreshclassSyncEnabled() {
+				const single = selectionIds.length === 1 && isClassLayerName(selectionNames[0]);
+				$classSync.disabled = !single;
+				if (single) {
+					const code = document.createElement('code');
+					code.textContent = selectionNames[0].trim();
+					$classSyncLabel.replaceChildren('Sync ', code, ' with other ', code.cloneNode(true), 's');
+				} else {
+					$classSyncLabel.textContent = 'Sync';
+				}
+			}
+
+			function requestclassSync() {
+				if ($classSync.disabled) return;
+				const id = selectionIds[0];
+				$classSync.disabled = true;
+				$status.textContent = 'Running class-layer action…';
+				parent.postMessage({ pluginMessage: { type: 'class-sync', id } }, '*');
+			}
+
+			$json.onclick = () => request('json');
+			$css.onclick = () => request('css');
+			$audit.onclick = () => request('audit');
+			$copyIds.onclick = () => selectionIds.length && copy(selectionIds.join(','), 'IDs');
+			$classSync.onclick = requestclassSync;
+			$run.onclick = () => {
+				$run.disabled = true;
+				$status.textContent = 'Running figma-execution script…';
+				parent.postMessage({ pluginMessage: { type: 'execute' } }, '*');
+			};
+		</script>
+	</body>
+</html>

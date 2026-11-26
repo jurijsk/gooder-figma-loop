@@ -1,0 +1,14 @@
+node_modules
+dist
+plugin/dist
+
+# Raw Figma API response dumps written by `--keep` for debugging.
+tmp
+
+# Local env — never commit secrets. Keep .env.example as the template.
+.env
+.env.*
+!.env.example
+
+//this is one-off 'do something in figma' script that will change constantly. 
+plugin/figma-execution.ts

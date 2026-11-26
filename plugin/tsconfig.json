@@ -1,0 +1,19 @@
+{
+	"compilerOptions": {
+		"target": "ES6",
+		"lib": ["ES2020"],
+		"strict": true,
+		"skipLibCheck": true,
+		"forceConsistentCasingInFileNames": true,
+		// `@types/node` lets `../src/design-tokens.ts` (which imports node:fs/url/path
+		// for its `loadDesignTokens` helper) type-check inside the plugin program.
+		// The plugin never *runs* those Node imports — they sit behind functions the
+		// plugin doesn't call, and esbuild's tree-shaking + the `import type` use in
+		// raw-css-emitter.ts keep them out of the bundle.
+		"types": ["@figma/plugin-typings", "node"],
+		"moduleResolution": "Bundler",
+		"module": "ESNext",
+		"noEmit": true
+	},
+	"include": ["**/*.ts", "../src/raw-css-emitter.ts"]
+}

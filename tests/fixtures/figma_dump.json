@@ -1,0 +1,339 @@
+{
+	"_generatedAt": "2026-10-13T17:53:20.063Z",
+	"source": {
+		"fileName": "Example"
+	},
+	"collections": {
+		"global_colors": {
+			"defaultMode": "default",
+			"modes": [
+				"default"
+			]
+		},
+		"typography": {
+			"defaultMode": "font-set-one",
+			"modes": [
+				"font-set-one",
+				"font-set-two",
+				"font-set-three"
+			]
+		},
+		"sizes": {
+			"defaultMode": "Mode 1",
+			"modes": [
+				"Mode 1"
+			]
+		},
+		"tech.colors": {
+			"defaultMode": "Mode 1",
+			"modes": [
+				"Mode 1"
+			],
+			"remote": true,
+			"library": "systems.tech"
+		},
+		"sizes (VariableCollectionId:357af91c900cd95bfe09857f2fe345ecf2296d56/9095:1)": {
+			"defaultMode": "Mode 1",
+			"modes": [
+				"Mode 1"
+			],
+			"remote": true
+		}
+	},
+	"variables": {
+		"VariableID:44:89": {
+			"figmaName": "base_sepia | tech",
+			"type": "COLOR",
+			"collection": "global_colors",
+			"valuesByMode": {
+				"default": "#f9f5e9"
+			}
+		},
+		"VariableID:44:90": {
+			"figmaName": "background",
+			"type": "COLOR",
+			"collection": "global_colors",
+			"valuesByMode": {
+				"default": {
+					"alias": "VariableID:1368:8263"
+				}
+			}
+		},
+		"VariableID:44:94": {
+			"figmaName": "base_brand_red",
+			"type": "COLOR",
+			"collection": "global_colors",
+			"valuesByMode": {
+				"default": "#e9483d"
+			}
+		},
+		"VariableID:44:95": {
+			"figmaName": "brand_primary",
+			"type": "COLOR",
+			"collection": "global_colors",
+			"valuesByMode": {
+				"default": {
+					"alias": "VariableID:2120:3838"
+				}
+			}
+		},
+		"VariableID:44:229": {
+			"figmaName": "base_sepia_multiply_op50",
+			"type": "COLOR",
+			"collection": "global_colors",
+			"valuesByMode": {
+				"default": "#00ff09"
+			}
+		},
+		"VariableID:48:57": {
+			"figmaName": "font_main",
+			"type": "STRING",
+			"collection": "typography",
+			"valuesByMode": {
+				"font-set-one": "Sitka",
+				"font-set-two": "Atkinson Hyperlegible Next VF",
+				"font-set-three": "Atkinson Hyperlegible Next VF"
+			}
+		},
+		"VariableID:48:58": {
+			"figmaName": "font_mono",
+			"type": "STRING",
+			"collection": "typography",
+			"valuesByMode": {
+				"font-set-one": "Coda",
+				"font-set-two": "JetBrains Mono",
+				"font-set-three": "Consolas"
+			}
+		},
+		"VariableID:57:80": {
+			"figmaName": "max_text_width",
+			"type": "FLOAT",
+			"collection": "sizes",
+			"valuesByMode": {
+				"Mode 1": 768
+			}
+		},
+		"VariableID:1270:2702": {
+			"figmaName": "class_surface",
+			"type": "COLOR",
+			"collection": "global_colors",
+			"valuesByMode": {
+				"default": "#2d71c70a"
+			}
+		},
+		"VariableID:1368:8263": {
+			"figmaName": "base_white",
+			"type": "COLOR",
+			"collection": "global_colors",
+			"valuesByMode": {
+				"default": "#ffffff"
+			}
+		},
+		"VariableID:2120:3838": {
+			"figmaName": "base_brand_blue",
+			"type": "COLOR",
+			"collection": "global_colors",
+			"valuesByMode": {
+				"default": "#1c467b"
+			}
+		},
+		"VariableID:2121:4613": {
+			"figmaName": "class_surface_alt | tech",
+			"type": "COLOR",
+			"collection": "global_colors",
+			"valuesByMode": {
+				"default": "#1c467b0a"
+			}
+		},
+		"VariableID:b1eeb8ea19f0f263adbc2e72055e4f8c2259c517/1040:7": {
+			"figmaName": "background | tech",
+			"type": "COLOR",
+			"collection": "tech.colors",
+			"valuesByMode": {
+				"Mode 1": {
+					"alias": "VariableID:62037185527f04b7e081c44eea3a892f4fad2dc2/1039:4"
+				}
+			},
+			"remote": true
+		},
+		"VariableID:62037185527f04b7e081c44eea3a892f4fad2dc2/1039:4": {
+			"figmaName": "white | tech",
+			"type": "COLOR",
+			"collection": "tech.colors",
+			"valuesByMode": {
+				"Mode 1": "#ffffff"
+			},
+			"remote": true
+		},
+		"VariableID:ee8c4b189c0a0d856fca5b1dc405ddae53b9b7af/9316:36": {
+			"figmaName": "min-hit-target-size",
+			"type": "FLOAT",
+			"collection": "sizes (VariableCollectionId:357af91c900cd95bfe09857f2fe345ecf2296d56/9095:1)",
+			"valuesByMode": {
+				"Mode 1": 24
+			},
+			"remote": true
+		}
+	},
+	"styles": {
+		"S:2dff7b94082b97c513a5908956dcf6dbdd7cc32e": {
+			"name": "body_text",
+			"type": "TEXT",
+			"payload": {
+				"fontName": {
+					"family": "Sitka",
+					"style": "Text"
+				},
+				"fontSize": 18,
+				"lineHeight": {
+					"unit": "PERCENT",
+					"value": 150
+				},
+				"letterSpacing": {
+					"unit": "PERCENT",
+					"value": 0
+				},
+				"paragraphIndent": 0,
+				"paragraphSpacing": 16,
+				"textCase": "ORIGINAL",
+				"textDecoration": "NONE",
+				"boundVariables": {
+					"fontFamily": {
+						"type": "VARIABLE_ALIAS",
+						"id": "VariableID:48:57"
+					},
+					"fontSize": {
+						"type": "VARIABLE_ALIAS",
+						"id": "VariableID:58:992"
+					}
+				}
+			}
+		},
+		"S:72c7a9f5f0dbb515ba370e41059a8ce4bdc2820c": {
+			"name": "code_body_text",
+			"type": "TEXT",
+			"payload": {
+				"fontName": {
+					"family": "Coda",
+					"style": "Regular"
+				},
+				"fontSize": 18,
+				"lineHeight": {
+					"unit": "PERCENT",
+					"value": 150
+				},
+				"letterSpacing": {
+					"unit": "PERCENT",
+					"value": 0
+				},
+				"paragraphIndent": 0,
+				"paragraphSpacing": 16,
+				"textCase": "ORIGINAL",
+				"textDecoration": "NONE",
+				"boundVariables": {
+					"fontFamily": {
+						"type": "VARIABLE_ALIAS",
+						"id": "VariableID:48:58"
+					},
+					"fontSize": {
+						"type": "VARIABLE_ALIAS",
+						"id": "VariableID:58:992"
+					}
+				}
+			}
+		},
+		"S:bf9f731840905db47f61a73ed40a2ece2d8cd1f4": {
+			"name": "h1_section_heading",
+			"type": "TEXT",
+			"payload": {
+				"fontName": {
+					"family": "Sitka",
+					"style": "Text"
+				},
+				"fontSize": 48,
+				"lineHeight": {
+					"unit": "PERCENT",
+					"value": 150
+				},
+				"letterSpacing": {
+					"unit": "PERCENT",
+					"value": 0
+				},
+				"paragraphIndent": 0,
+				"paragraphSpacing": 16,
+				"textCase": "ORIGINAL",
+				"textDecoration": "NONE",
+				"boundVariables": {
+					"fontFamily": {
+						"type": "VARIABLE_ALIAS",
+						"id": "VariableID:48:57"
+					}
+				}
+			}
+		},
+		"S:376a1aa8c9dfc94141a00aac8eae94edfbc81fa2": {
+			"name": "nomenclature_text",
+			"type": "TEXT",
+			"payload": {
+				"fontName": {
+					"family": "Coda",
+					"style": "Regular"
+				},
+				"fontSize": 18,
+				"lineHeight": {
+					"unit": "PERCENT",
+					"value": 150
+				},
+				"letterSpacing": {
+					"unit": "PERCENT",
+					"value": 0
+				},
+				"paragraphIndent": 0,
+				"paragraphSpacing": 16,
+				"textCase": "ORIGINAL",
+				"textDecoration": "NONE",
+				"boundVariables": {
+					"fontFamily": {
+						"type": "VARIABLE_ALIAS",
+						"id": "VariableID:48:58"
+					},
+					"fontSize": {
+						"type": "VARIABLE_ALIAS",
+						"id": "VariableID:58:992"
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"0": {
+			"id": "84:29099",
+			"name": "chevron-up",
+			"type": "component",
+			"remote": false,
+			"key": "cb8bb92c6d5313226734675582333e77da762a48"
+		},
+		"1": {
+			"id": "84:29101",
+			"name": "chevron-down",
+			"type": "component",
+			"remote": false,
+			"key": "83e963e637b5e251761a8c8f76cef216ee8599b9"
+		},
+		"2": {
+			"id": "84:29103",
+			"name": "chevron-left",
+			"type": "component",
+			"remote": false,
+			"key": "b0b8cc9ba1401bfabe3cb2aec95311c109ec2721"
+		},
+		"3": {
+			"id": "84:29105",
+			"name": "chevron-right",
+			"type": "component",
+			"remote": false,
+			"key": "851f74a65b6b2de398a5489c7d3bf0eb6208fe9e"
+		}
+	},
+	"_contentHash": "00000000"
+}

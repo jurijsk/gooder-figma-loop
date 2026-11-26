@@ -1,0 +1,76 @@
+{
+	"name": "figma-loop",
+	"version": "0.1.0",
+	"description": "Typed Figma REST API client, CLI and Figma plugin that keep a web app's components and design tokens in step with a Figma file",
+	"keywords": [
+		"figma",
+		"figma-api",
+		"design-tokens",
+		"design-system",
+		"vue",
+		"lint",
+		"cli",
+		"figma-plugin"
+	],
+	"license": "PolyForm-Noncommercial-1.0.0",
+	"author": "Jurijs Kovzels",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/jurijsk/figma-loop.git"
+	},
+	"homepage": "https://github.com/jurijsk/figma-loop#readme",
+	"bugs": {
+		"url": "https://github.com/jurijsk/figma-loop/issues"
+	},
+	"engines": {
+		"node": ">=24.20"
+	},
+	"bin": {
+		"figma-loop": "./dist/cli.js"
+	},
+	"files": [
+		"dist",
+		"plugin/manifest.json",
+		"plugin/ui.html",
+		"plugin/dist",
+		"docs",
+		"README.md",
+		"LICENSE.md",
+		".env.example"
+	],
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"scripts": {
+		"compile": "tsc",
+		"build": "tsc -p tsconfig.build.json && npm run build:plugin && npm run build:pull-snippet",
+		"prebuild:plugin": "node scripts/ensure-figma-execution.ts",
+		"build:plugin": "tsc -p plugin/tsconfig.json && esbuild plugin/plugin.ts --bundle --target=es2017 --format=iife --outfile=plugin/dist/plugin.js",
+		"build:pull-snippet": "esbuild plugin/pull-entry.ts --bundle --minify --target=es2020 --format=iife --global-name=__figmaLoopPull --outfile=dist/pull-snippet.js",
+		"clean": "node -e \"import('node:fs').then((fs)=>{fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('plugin/dist',{recursive:true,force:true})})\"",
+		"watch": "tsc --watch",
+		"test": "vitest run tests/unit",
+		"test:unit": "vitest run tests/unit",
+		"test:e2e": "vitest run tests/e2e",
+		"test:all": "vitest run",
+		"test:watch": "vitest tests/unit",
+		"prepublishOnly": "npm run clean && npm run build && npm test"
+	},
+	"dependencies": {
+		"@figma/rest-api-spec": "^0.37.0"
+	},
+	"devDependencies": {
+		"@figma/plugin-typings": "^1.125.0",
+		"@types/node": "^22.0.0",
+		"esbuild": "^0.27.4",
+		"typescript": "^5.9.3",
+		"vite": "^8.3.1",
+		"vitest": "^4.1.0"
+	}
+}

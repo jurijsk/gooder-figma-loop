@@ -1,0 +1,20 @@
+{
+	"name": "figma-loop",
+	"id": "figma-loop",
+	"api": "1.0.0",
+	"main": "dist/plugin.js",
+	"ui": "ui.html",
+	"editorType": ["figma", "dev"],
+	"capabilities": ["inspect"],
+	"permissions": ["teamlibrary"],
+	"documentAccess": "dynamic-page",
+	"networkAccess": {
+		"allowedDomains": ["none"]
+	},
+	"relaunchButtons": [
+		{
+			"command": "open",
+			"name": "Open Figma Loop"
+		}
+	]
+}
