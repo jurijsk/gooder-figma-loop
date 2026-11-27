@@ -1,8 +1,8 @@
 // Design tokens dump pipeline — the `Copy figma_dump.json` and
 // `Copy design_tokens_raw.css` buttons share this build, and so does
-// `figma-loop pull`, whose snippet (./pull-entry.ts) runs it through
+// `gooder-figma-loop pull`, whose snippet (./pull-entry.ts) runs it through
 // Figma's MCP tool `use_figma`. The JSON shape is read by
-// `packages/figma-loop/src/design-tokens.ts`; the CSS view is emitted
+// `src/design-tokens.ts`; the CSS view is emitted
 // from the same JSON via `raw-css-emitter.ts`.
 //
 // Code here runs in two runtimes. The `use_figma` one throws on reading a
@@ -66,7 +66,7 @@ function prop<T>(obj: object, key: string): T | undefined {
 	return key in obj ? ((obj as Record<string, unknown>)[key] as T) : undefined;
 }
 
-/* JSON shape — read by packages/figma-loop/src/design-tokens.ts.
+/* JSON shape — read by src/design-tokens.ts.
  *
  * Modes: a Figma variable collection has 1+ modes (e.g. typography has
  * `font-set-one` / `font-set-two`); each variable in the collection
@@ -362,7 +362,7 @@ async function resolveRemotes(boundVarIds: Set<string>, boundStyleIds: Set<strin
 			// Catalog fetch failed — leave the map empty, every remote
 			// collection will appear "unlinked" downstream and lint will
 			// surface a warning. That's the correct conservative read.
-			console.warn('figma-loop: getAvailableLibraryVariableCollectionsAsync failed', err);
+			console.warn('gooder-figma-loop: getAvailableLibraryVariableCollectionsAsync failed', err);
 		}
 	}
 
@@ -619,7 +619,7 @@ function buildJson(all: FetchedAll, generatedAt: string, fileName: string, kebab
 }
 
 /* CSS emission is shared with the Node-side `npm run regen:raw-css` flow —
- * see `packages/figma-loop/src/raw-css-emitter.ts`. Both produce the same
+ * see `src/raw-css-emitter.ts`. Both produce the same
  * `design_tokens_raw.css` from the JSON document, so plugin output and
  * the repo's regenerated raw.css can't drift. The plugin's JSON shape
  * (`DesignTokensJson` above) is structurally identical to the runtime

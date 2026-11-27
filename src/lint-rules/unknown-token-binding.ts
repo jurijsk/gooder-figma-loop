@@ -10,7 +10,7 @@ import { canonicalStyleId, isVisible } from './_shared.js';
  * - Paint/text/effect/grid style references to deleted styles
  * - Variable aliases to renamed/deleted variables
  *
- * The rule is a graceful no-op when `ctx.tokens` is undefined (e.g. a fresh checkout that hasn't run the figma-loop plugin yet) — the deterministic check just isn't available, and we fall back to
+ * The rule is a graceful no-op when `ctx.tokens` is undefined (e.g. a fresh checkout that hasn't run the gooder-figma-loop plugin yet) — the deterministic check just isn't available, and we fall back to
  * whatever other rules can say.
  *
  * Style ids are normalized via `canonicalStyleId` before lookup: REST returns local refs in `<page>:<node>` form while the registry keys by `S:<hash>`, and the file-level styles map carried in
@@ -31,7 +31,7 @@ function emitVariableFinding(ctx: RuleCtx, emit: RuleEmit, node: RuleNode, where
 			`refers to a variable that was deleted from its source library. Open the node in Figma and rebind it to a live variable.`
 		: // The id is nowhere in the JSON — usually means the plugin's data is stale and the
 			// variable exists but hasn't been picked up yet, or the binding is invalid.
-			`is not present in figma_dump.json. Re-run the figma-loop plugin (it now picks up library variables that any node binds to) or fix the binding in Figma.`;
+			`is not present in figma_dump.json. Re-run the gooder-figma-loop plugin (it now picks up library variables that any node binds to) or fix the binding in Figma.`;
 	emit({
 		severity: 'error',
 		title,
@@ -47,7 +47,7 @@ function emitStyleFinding(ctx: RuleCtx, emit: RuleEmit, node: RuleNode, where: s
 	const title = dangling ? 'Dangling style binding' : 'Unknown style binding';
 	const detail = dangling
 		? `refers to a style that was deleted from its source library. Open the node in Figma and rebind it to a live style.`
-		: `is not present in figma_dump.json. Re-run the figma-loop plugin or fix the binding in Figma.`;
+		: `is not present in figma_dump.json. Re-run the gooder-figma-loop plugin or fix the binding in Figma.`;
 	emit({
 		severity: 'error',
 		title,

@@ -1,14 +1,14 @@
 # Figma layer-naming conventions
 
-figma-loop's `lint` and `plan` commands read **layer, component, variable and style names** in a Figma file as signals about how the design should become code. This page lists those signals as numbered rules. The numbers are stable: comments in the source refer to them ("Rule 1").
+gooder-figma-loop's `lint` and `plan` commands read **layer, component, variable and style names** in a Figma file as signals about how the design should become code. This page lists those signals as numbered rules. The numbers are stable: comments in the source refer to them ("Rule 1").
 
 The examples assume a Vue app laid out like a Nuxt 4 project (`app/components/`, `public/css/main.css`, `app/assets/icons/`). `plan` looks in those places by default; see [Where `plan` looks](#where-plan-looks) to point it elsewhere.
 
 Run the tools like this:
 
 ```sh
-npx figma-loop plan --stdout <figma-url-or-node-id>   # what to build, and what already exists
-npx figma-loop lint --stdout <figma-url-or-node-id>   # what to fix in Figma first
+npx gooder-figma-loop plan --stdout <figma-url-or-node-id>   # what to build, and what already exists
+npx gooder-figma-loop lint --stdout <figma-url-or-node-id>   # what to fix in Figma first
 ```
 
 `plan` walks the subtree and lists every component, `.foo` class and `{foo}` placeholder the rules below imply, checks each against the code, and links each item back to its Figma node. See the [README](../README.md) for the full command reference.
@@ -47,7 +47,7 @@ A new lint rule that has a reason to read set-level metadata (a description tag,
 
 **Optional `[vue:X]` description marker.** A lowercase-named component can carry an explicit reuse hint in its description: `[vue:Icon]`, `[vue:ButtonGroup]`, and so on. It tells the implementer, and `plan`, which existing component to render in its place. Without it, `plan` lists a "pick a reuse target" to-do; with it, the choice is recorded in Figma and cannot drift.
 
-**Where / How.** Run `npx figma-loop plan <node-id>`. The Components section has two kinds of row. PascalCase rows show `<Name>.vue` with status `present` or `missing`. Lowercase rows show "Reuse existing for `name`", with the hint when there is one and a prompt to add `[vue:X]` when there is not. A lowercase name that matches an SVG under `app/assets/icons/` is reported as "present as icon", the unambiguous reuse target.
+**Where / How.** Run `npx gooder-figma-loop plan <node-id>`. The Components section has two kinds of row. PascalCase rows show `<Name>.vue` with status `present` or `missing`. Lowercase rows show "Reuse existing for `name`", with the hint when there is one and a prompt to add `[vue:X]` when there is not. A lowercase name that matches an SVG under `app/assets/icons/` is reported as "present as icon", the unambiguous reuse target.
 
 **Why.** If every Figma component became an SFC, the file count would explode and decisions the designer never meant to make would be locked in. The case of the first letter is a deliberate signal: PascalCase means "this earns its own file", lowercase means "this is a reusable building block, don't fork it". Without the rule, a Figma master with three siblings turns into three near-identical SFCs, each a thin wrapper over an icon component, and the design system slowly fills with dead files.
 
@@ -97,7 +97,7 @@ The walker decides "concrete usage" like this: the chain from the current node u
 
 **Difference from `| tech` (Rule 6).** `| tech` (a suffix) means "design-time only: must not ship anywhere, master or instance". `[replace]` (a prefix) means "must ship on the master, must not ship un-overridden on instances". They are different problems with different rules. A name that carries both (`[replace] | tech`) follows the design-time rule, and `replace-not-overridden` stays silent for it so messages are not doubled.
 
-**Where / How.** Run `npx figma-loop lint <node-id>`. `replace-not-overridden` fires once per leaked usage, with a deep link to the node. To fix it in Figma, rebind the instance's property (fill, stroke, text style and so on) to a real shipped variable or style. In code, the master component uses the placeholder variable (for example `<Icon color="var(--replace)" />`, with whatever name the snake-cased variable has), and every caller passes an explicit color through a prop, a CSS variable or a class.
+**Where / How.** Run `npx gooder-figma-loop lint <node-id>`. `replace-not-overridden` fires once per leaked usage, with a deep link to the node. To fix it in Figma, rebind the instance's property (fill, stroke, text style and so on) to a real shipped variable or style. In code, the master component uses the placeholder variable (for example `<Icon color="var(--replace)" />`, with whatever name the snake-cased variable has), and every caller passes an explicit color through a prop, a CSS variable or a class.
 
 **Why.** A "must override" contract needs to be a first-class signal. Without one the designer has two options. Either bind master properties to real tokens that ship as they are, so every instance silently inherits whatever the master picked, even when the master never meant to choose. Or leave master properties unbound, which `unbound-fill` and `unbound-stroke` report as errors and so breaks the master itself. `[replace]` is the third option: a real shipped variable that visibly shouts "replace me" in the design preview, and that lint catches when the override does not happen.
 
@@ -111,7 +111,7 @@ The walker decides "concrete usage" like this: the chain from the current node u
 
 **What.** A layer named `[ignore]` (alone) or with the `[ignore] <description>` prefix is a deliberate black box: the designer chose not to translate its contents. The parent Vue component renders a single `<Placeholder figma-src="…"/>` pointing at the layer's Figma deep link, and the subtree is **left out of `plan`'s enumeration and of every lint rule**.
 
-**Where / How.** The `figma-src` value is the deep link to the marker layer (for example `https://www.figma.com/design/<key>/?node-id=820-4471`). The width and height come from the frame's bounding box and are applied as inline CSS or a class on the placeholder. Run `npx figma-loop plan <node-id>`: its `placeholder-regions` section lists every `[ignore]` layer with the URL ready to paste.
+**Where / How.** The `figma-src` value is the deep link to the marker layer (for example `https://www.figma.com/design/<key>/?node-id=820-4471`). The width and height come from the frame's bounding box and are applied as inline CSS or a class on the placeholder. Run `npx gooder-figma-loop plan <node-id>`: its `placeholder-regions` section lists every `[ignore]` layer with the URL ready to paste.
 
 **Why.** Some parts of a design cannot sensibly be translated: complex charts, embedded third-party content, regions another tool generated. Forcing a translation produces broken Vue or throwaway work. The marker lets the designer say "skip this" cleanly, so the rest of the page stays implementable, while the visible `<Placeholder/>` keeps the untranslated region noticeable in review.
 
@@ -119,7 +119,7 @@ The walker decides "concrete usage" like this: the chain from the current node u
 
 ## Rule 5 — `[tbd]` layer names → lint-only design-gap signal
 
-**What.** A layer named `[tbd]` (alone) or with the `[tbd] <description>` prefix marks a design gap: the designer has not decided what goes there yet. **`[tbd]` is a lint-only signal.** Planners and implementers walk through `[tbd]` subtrees as if the marker were not there. Translate the contents like any other frame; the component, class and property enumeration in `npx figma-loop plan` includes them, and `plan` does not list `[tbd]` regions as `<Placeholder/>` to-dos.
+**What.** A layer named `[tbd]` (alone) or with the `[tbd] <description>` prefix marks a design gap: the designer has not decided what goes there yet. **`[tbd]` is a lint-only signal.** Planners and implementers walk through `[tbd]` subtrees as if the marker were not there. Translate the contents like any other frame; the component, class and property enumeration in `npx gooder-figma-loop plan` includes them, and `plan` does not list `[tbd]` regions as `<Placeholder/>` to-dos.
 
 `lint` treats `[tbd]` differently. When it meets the marker it reports exactly one `pending-design-gap` warning and **suppresses every other lint rule on the marker and its subtree**, so work in progress does not produce noise about unbound fills or missing token bindings.
 
@@ -140,7 +140,7 @@ Treating `[tbd]` as a `<Placeholder/>` would be wrong. It would force implemente
 
 **Difference from `[replace]` (Rule 3).** `[replace]` (a prefix) ships on the master, and lint catches instances that do not override it. `| tech` (a suffix) ships nowhere, master or instance. A name that carries both (`[replace] | tech`) follows this rule: `replace-not-overridden` stays silent for it, so the design-time-only signal is not doubled by an "override me" complaint.
 
-**Where / How.** `npx figma-loop lint <node-id>` flags any node whose resolved fill, stroke, text, effect or variable resolves to a `| tech`-suffixed source (`design-time-style` for styles, `design-time-variable` for variables). Fix it in Figma by rebinding to a real shipped variable or style. `export-svg --transform` refuses `| tech` colors as well (see Rule 12).
+**Where / How.** `npx gooder-figma-loop lint <node-id>` flags any node whose resolved fill, stroke, text, effect or variable resolves to a `| tech`-suffixed source (`design-time-style` for styles, `design-time-variable` for variables). Fix it in Figma by rebinding to a real shipped variable or style. `export-svg --transform` refuses `| tech` colors as well (see Rule 12).
 
 **Why.** Designers need debugging aids inside Figma, such as overlay grids, region tints and callout swatches, that have no place in production. Without a suffix that marks them as design-time, every code-generation pass risks turning them into real tokens. The suffix gives the tooling a hard signal to filter on, and gives reviewers a recognizable name when something does leak.
 
@@ -152,7 +152,7 @@ Treating `[tbd]` as a `<Placeholder/>` would be wrong. It would force implemente
 
 **Difference from Rule 4.** Rule 4 (`[ignore]` layer) means *do not create an SFC at all*; drop a `<Placeholder/>` in the caller. Rule 7 (`[placeholder]` description) means *create the SFC, just empty*. `[ignore]` is for one-off regions in a specific page. `[placeholder]` is for reusable components whose visuals are not designed yet but whose footprint matters for layout.
 
-**Where / How.** `npx figma-loop plan` annotates the affected component-set rows with "create as empty shell, no internal implementation", and does not list the component's inner classes or props. Inside the SFC, an outer `<div class="foo" />` takes its size from the parent's auto-layout (see Rule 8). No `<slot>`: the shell does not accept content yet either. `lint` skips the instance subtree entirely.
+**Where / How.** `npx gooder-figma-loop plan` annotates the affected component-set rows with "create as empty shell, no internal implementation", and does not list the component's inner classes or props. Inside the SFC, an outer `<div class="foo" />` takes its size from the parent's auto-layout (see Rule 8). No `<slot>`: the shell does not accept content yet either. `lint` skips the instance subtree entirely.
 
 **Why.** Designers often rough out a layout with components that will be designed later (a `Sidebar` that is a plain grey rectangle for now). Translating its current visuals would mean redoing the work. Skipping it would break the parent's layout. The empty shell keeps the layout and makes the unfinished state explicit.
 
@@ -162,7 +162,7 @@ Treating `[tbd]` as a `<Placeholder/>` would be wrong. It would force implemente
 
 **Scope: vertical flows only.** Horizontal auto-layout parents (toolbars, button groups, rows of an icon and a label) are not covered. Sibling sizing along a horizontal axis depends on the role of each child (icon, text, flexible filler), so no single answer can be enforced there. `auto-layout-child-sizing` only reports violations on vertical parents.
 
-**Where / How.** This is the default layout for vertical stacks, which makes columns of variable-height rows the dominant pattern. `npx figma-loop lint` includes the `auto-layout-child-sizing` rule. Floating children (Figma's `layoutPositioning: ABSOLUTE`) are exempt: they are positioned by hand and opt out of auto-layout flow.
+**Where / How.** This is the default layout for vertical stacks, which makes columns of variable-height rows the dominant pattern. `npx gooder-figma-loop lint` includes the `auto-layout-child-sizing` rule. Floating children (Figma's `layoutPositioning: ABSOLUTE`) are exempt: they are positioned by hand and opt out of auto-layout flow.
 
 **Per-component opt-out.** When a component deliberately has its own sizing in consumer layouts (a chip that is always fixed-width, whatever column it lands in), add `[-auto-layout-child-sizing:<component-or-set-name>]` to the description of the component master or set. The lint rule then skips every `INSTANCE` whose master (or master's set) name matches the tag. The mechanism is generic: any rule id can be opted out the same way with `[-<rule-id>:<name>]`.
 
@@ -174,7 +174,7 @@ Treating `[tbd]` as a `<Placeholder/>` would be wrong. It would force implemente
 
 **What.** A Figma component instance inherits the master's nested content unless the designer overrides it. When the designer has not overridden a nested instance, the Vue caller should **not** pass that content again. Vue's `<slot>` default does the same job as Figma's component default.
 
-**Where / How.** Write the Vue component with `<slot>…default content…</slot>` that mirrors the Figma master. In the **caller**, pass slot content only where Figma shows an override at that instance. `npx figma-loop plan <node-id>` has a **Component instances (slot defaults vs. overrides)** section that sorts every top-level instance into *master-defaults* (no children at the call site) or *has-overrides* (pass the overridden children as slot content).
+**Where / How.** Write the Vue component with `<slot>…default content…</slot>` that mirrors the Figma master. In the **caller**, pass slot content only where Figma shows an override at that instance. `npx gooder-figma-loop plan <node-id>` has a **Component instances (slot defaults vs. overrides)** section that sorts every top-level instance into *master-defaults* (no children at the call site) or *has-overrides* (pass the overridden children as slot content).
 
 ```vue
 <!-- ViewHeader.vue (the master) -->
@@ -221,7 +221,7 @@ Treating `[tbd]` as a `<Placeholder/>` would be wrong. It would force implemente
 - `[placeholder]` (component description): create an empty SFC shell that takes the right place. No internal markup, no styles.
 - `[design-time]` (component description): create *no* code for the design-time component itself. It means "the parent component should support these CSS states". Translate it into pseudo-class selectors (or modifier classes for states that are not pseudo-classes, such as `selected`) on the *parent's* CSS rule.
 
-**Where / How.** `npx figma-loop plan` lists `[design-time]` components under a separate `design-time-states` section instead of `component-sets`, so they do not show up as missing SFCs. The implementer reads each row, looks at the variants the design-time component documents in Figma, and adds matching CSS to the parent's class. For `:hover`, `:active` and `:focus` use real pseudo-classes. For application states such as `selected` and `expanded` use modifier classes (`&.selected`, `&[aria-expanded="true"]`, …) driven by the parent's reactive state. `lint` skips the subtree entirely.
+**Where / How.** `npx gooder-figma-loop plan` lists `[design-time]` components under a separate `design-time-states` section instead of `component-sets`, so they do not show up as missing SFCs. The implementer reads each row, looks at the variants the design-time component documents in Figma, and adds matching CSS to the parent's class. For `:hover`, `:active` and `:focus` use real pseudo-classes. For application states such as `selected` and `expanded` use modifier classes (`&.selected`, `&[aria-expanded="true"]`, …) driven by the parent's reactive state. `lint` skips the subtree entirely.
 
 **Why.** Treating these as real Vue components would multiply the component count for no functional reason: the variants exist to *show* states, not to *be* states. CSS already has a first-class mechanism for state styling, and a design-time component in Figma is documentation layered over it. The translation should go straight to CSS.
 
@@ -231,7 +231,7 @@ Treating `[tbd]` as a `<Placeholder/>` would be wrong. It would force implemente
 
 **What.** When a component's name in the Figma library has been swapped or replaced over time (published, renamed, then a new "real" version published), the file can end up with a "phantom" component. The REST API marks it `remote: true`, but in the Figma UI, *Go to instance* lands on a different *local* component. It looks right, because the phantom delegates to the local master, but the design system now has two addresses for one thing. That confuses designers and makes code generation ambiguous.
 
-**How to spot it.** Run `npx figma-loop lint <node-id>`. The `remote-phantom-component` rule checks every `remote: true` instance against the file's local component tree. A finding reads like this:
+**How to spot it.** Run `npx gooder-figma-loop lint <node-id>`. The `remote-phantom-component` rule checks every `remote: true` instance against the file's local component tree. A finding reads like this:
 
 > instance points at `panelCollapse` (`87:3165`), marked `remote: true`, but its child id `87:3143` matches a node inside the local component `panel-left` (`87:3142`).
 
@@ -249,12 +249,12 @@ That means `panelCollapse` is a phantom: its rendered content lives inside `pane
 
 ## Rule 12 — Icon export uses `--transform auto`, never `--transform off`
 
-**What.** Every Figma icon master is defined with the `[replace]` paint style, magenta `#ED21FF`. That magenta is a **designer-side signal** ("no real fill picked yet") and must not reach runtime CSS. Export icons with `npx figma-loop export-svg … --transform auto`. Do not use `--transform off` for icons.
+**What.** Every Figma icon master is defined with the `[replace]` paint style, magenta `#ED21FF`. That magenta is a **designer-side signal** ("no real fill picked yet") and must not reach runtime CSS. Export icons with `npx gooder-figma-loop export-svg … --transform auto`. Do not use `--transform off` for icons.
 
 **Where / How.** `--transform auto` rewrites monotone colors to `currentColor` and strips fixed dimensions, so the icon takes whatever `color` the consuming element sets. For example:
 
 ```sh
-npx figma-loop export-svg --file <fileKey> --ids <node-id> --out app/assets/icons --transform auto
+npx gooder-figma-loop export-svg --file <fileKey> --ids <node-id> --out app/assets/icons --transform auto
 ```
 
 At the consumer, carry Figma's `boundVariables.fills` overrides over into the CSS `color` of the icon's wrapper: `color: var(--ui_decoration)`, `color: var(--ui_control_text)` and so on. **An icon whose `[replace]` fill was never overridden should show the loud magenta in the browser too.** To get that, write `color: var(--replace)`, where the project's `--replace` token mirrors the Figma `[replace]` paint style (`#ed21ff`). The magenta tells the designer in Figma and the developer in the browser that a design gap remains, so making it visible in the running app is part of the workflow. Lint reports the gap too, but the visible color is the primary signal. Inside `[tbd]` subtrees lint is silent (Rule 5), so there the browser-visible magenta is the only signal.
@@ -269,7 +269,7 @@ At the consumer, carry Figma's `boundVariables.fills` overrides over into the CS
 
 **Where / How.**
 
-1. After `npx figma-loop blueprint --ids <id>`, read the master's `fills`, `strokes`, `effects`, `cornerRadius`, `paddingLeft|Right|Top|Bottom`, `itemSpacing` and `layoutMode`, plus the `styles` map (paint and text style references). Anything in the component that does not trace back to one of those is suspect. Anything in the master that is missing from the component is a gap.
+1. After `npx gooder-figma-loop blueprint --ids <id>`, read the master's `fills`, `strokes`, `effects`, `cornerRadius`, `paddingLeft|Right|Top|Bottom`, `itemSpacing` and `layoutMode`, plus the `styles` map (paint and text style references). Anything in the component that does not trace back to one of those is suspect. Anything in the master that is missing from the component is a gap.
 2. **Always capture and compare images, not only text diffs.** Render the component in a browser and save a screenshot of the element (for example with Playwright, or any script that screenshots a CSS selector), and export a screenshot of the matching Figma master (a variant, never the set; see the COMPONENT_SET section). Open both images and iterate until they match. If you have a Figma MCP server, its screenshot tool can fetch the Figma side; otherwise use Figma's own export.
 3. **Don't keep old CSS just because it was there.** If the global stylesheet has a rule for a `.foo` layer that was retired in Figma, remove it. If a scoped style adds a border, shadow or radius that the Figma master does not have, remove that too.
 4. **Padding, gap and spacing use the exact CSS variable the Figma binding resolves to, not a same-value alias.** Several tokens often share one number (`--panel_outline` and `--tree_indent` may both be 16px). The Figma master picks one of them; use that one. Look up the bound `VariableID` in `figma_dump.json` and derive the CSS reference with `toCssVar(v)` (returns `--<name>`, keeping `base_` in the name for base tokens) or `cssIdentifierOf(v)` (which also handles `class_`-prefixed variables; they become `.<name>` global classes). Both are in [`src/naming.ts`](../src/naming.ts). Use a literal pixel value only when the property is not bound in Figma at all.

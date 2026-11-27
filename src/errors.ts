@@ -22,7 +22,7 @@ export function missingScope(err: FigmaApiError): string | undefined {
 export function explainFigmaApiError(err: FigmaApiError): string {
 	const scope = missingScope(err);
 	if (scope) {
-		return `The Figma token lacks the scope ${scope}. Create a personal access token that includes it (Figma → Settings → Security → Personal access tokens) and put it in FIGMA_LOOP_TOKEN. figma-loop's README lists the scope each command needs.`;
+		return `The Figma token lacks the scope ${scope}. Create a personal access token that includes it (Figma → Settings → Security → Personal access tokens) and put it in FIGMA_LOOP_TOKEN. gooder-figma-loop's README lists the scope each command needs.`;
 	}
 	if (err.status === 401 || (err.status === 403 && /invalid token|expired/i.test(err.body))) {
 		return 'Figma refused the token: it is wrong or has expired (personal access tokens last at most 90 days). Create a new one (Figma → Settings → Security → Personal access tokens) and put it in FIGMA_LOOP_TOKEN.';

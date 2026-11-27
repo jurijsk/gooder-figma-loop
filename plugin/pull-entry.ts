@@ -1,4 +1,4 @@
-// Entry point of the `figma-loop pull` snippet. Bundled to dist/pull-snippet.js (global
+// Entry point of the `gooder-figma-loop pull` snippet. Bundled to dist/pull-snippet.js (global
 // `__figmaLoopPull`); the CLI appends `return await __figmaLoopPull.run(<request>)` and an agent
 // runs the result through Figma's MCP tool `use_figma`. Read-only: it builds the dump, nothing more.
 

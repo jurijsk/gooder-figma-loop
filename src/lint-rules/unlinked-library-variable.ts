@@ -7,7 +7,7 @@ import { cssIdentifierOf, isVisible } from './_shared.js';
  * subscribed local copy of any library variable a node binds to — but the variable doesn't appear in the file's variable picker, so a designer can't browse to it or re-bind cleanly. That's a quality
  * issue worth surfacing, but not an error: nothing is broken yet.
  *
- * The rule reads `Collection.remote` + `Collection.library` (populated by the figma-loop plugin's library catalog pass via `figma.teamLibrary.getAvailableLibraryVariableCollectionsAsync`). When
+ * The rule reads `Collection.remote` + `Collection.library` (populated by the gooder-figma-loop plugin's library catalog pass via `figma.teamLibrary.getAvailableLibraryVariableCollectionsAsync`). When
  * `remote === true && !library`, we emit a warning. Locally-defined collections never trip the rule.
  *
  * No-ops when `ctx.tokens` is undefined, same graceful-degradation pattern as `unknown-token-binding` — fresh checkouts where the plugin hasn't run yet stay quiet rather than tripping every binding.

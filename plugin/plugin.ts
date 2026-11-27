@@ -1,4 +1,4 @@
-// figma-loop plugin entry point — see packages/figma-loop/README.md (Plugin section).
+// gooder-figma-loop plugin entry point — see https://github.com/jurijsk/gooder-figma-loop#readme (Plugin section).
 //
 // Feature surfaces live in sibling modules; this file does just three things:
 //   1. show the UI
@@ -23,10 +23,10 @@ import * as execution from './figma-execution.js';
 	figma.showUI(__html__, { width: 320, height: 300, themeColors: true });
 
 	// Re-set every run so manifest label/description changes aren't pinned to the first run.
-	figma.root.setRelaunchData({ open: 'Re-extract design tokens via the figma-loop plugin.' });
+	figma.root.setRelaunchData({ open: 'Re-extract design tokens via the gooder-figma-loop plugin.' });
 
 	/* The UI joins these ids with commas — that form is directly consumable
-	 * by the figma-loop CLI as both `--ids <list>` and a trailing positional.
+	 * by the gooder-figma-loop CLI as both `--ids <list>` and a trailing positional.
 	 * `names` is sent parallel to `ids` so the UI can detect contextual
 	 * triggers (e.g. enable the class-layer sync when the sole selection
 	 * has a `.`-prefixed name) without round-tripping back to the sandbox. */
@@ -57,7 +57,7 @@ import * as execution from './figma-execution.js';
 				const r = await gotoNodes(ids);
 				figma.ui.postMessage({ type: 'goto-result', ...r });
 			} catch (e) {
-				console.error('figma-loop goto failed:', e);
+				console.error('gooder-figma-loop goto failed:', e);
 				figma.ui.postMessage({ type: 'goto-result', error: e instanceof Error ? e.message : String(e) });
 			}
 			return;
@@ -87,7 +87,7 @@ import * as execution from './figma-execution.js';
 					figma.ui.postMessage({ type: 'result', kind: 'class-sync', error: r.error });
 				}
 			} catch (e) {
-				console.error('figma-loop class-sync failed:', e);
+				console.error('gooder-figma-loop class-sync failed:', e);
 				figma.ui.postMessage({ type: 'result', kind: 'class-sync', error: e instanceof Error ? e.message : String(e) });
 			}
 			return;
@@ -104,7 +104,7 @@ import * as execution from './figma-execution.js';
 				console.log(summary);
 				figma.ui.postMessage({ type: 'result', kind: 'execute', summary });
 			} catch (e) {
-				console.error('figma-loop figma-execution failed:', e);
+				console.error('gooder-figma-loop figma-execution failed:', e);
 				figma.ui.postMessage({ type: 'result', kind: 'execute', error: e instanceof Error ? e.message : String(e) });
 			}
 			return;
@@ -116,7 +116,7 @@ import * as execution from './figma-execution.js';
 				const matches = await searchByName(query);
 				figma.ui.postMessage({ type: 'search-result', query, matches });
 			} catch (e) {
-				console.error('figma-loop search failed:', e);
+				console.error('gooder-figma-loop search failed:', e);
 				figma.ui.postMessage({ type: 'search-result', query, matches: [], error: e instanceof Error ? e.message : String(e) });
 			}
 			return;
@@ -133,7 +133,7 @@ import * as execution from './figma-execution.js';
 				const totalLine = lines.find((l) => l.startsWith('Total style bindings:')) ?? '';
 				figma.ui.postMessage({ type: 'result', kind, content, summary: totalLine || 'audit done' });
 			} catch (e) {
-				console.error('figma-loop audit failed:', e);
+				console.error('gooder-figma-loop audit failed:', e);
 				figma.ui.postMessage({ type: 'result', kind, error: e instanceof Error ? e.message : String(e) });
 			}
 			return;
@@ -158,7 +158,7 @@ import * as execution from './figma-execution.js';
 				figma.ui.postMessage({ type: 'result', kind, content, summary });
 			}
 		} catch (e) {
-			console.error(`figma-loop ${kind} build failed:`, e);
+			console.error(`gooder-figma-loop ${kind} build failed:`, e);
 			figma.ui.postMessage({ type: 'result', kind, error: e instanceof Error ? e.message : String(e) });
 		}
 	};

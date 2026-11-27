@@ -107,7 +107,7 @@ export function paintHex(paint: unknown): string {
  *
  * Source preference:
  *
- * 1. `tokens` (from `figma_dump.json`) — the deterministic registry written by the figma-loop plugin. When available, suggestions include the alias chain so the reader can see how `--brand_primary`
+ * 1. `tokens` (from `figma_dump.json`) — the deterministic registry written by the gooder-figma-loop plugin. When available, suggestions include the alias chain so the reader can see how `--brand_primary`
  *    bottoms out at `--base_brand_red`. Tier ordering (semantic → ns → base) enforces the project rule that components consume semantic tokens.
  * 2. `palette` (from `design_tokens.css`) — legacy CSS-parsed fallback for projects that haven't run the plugin yet. No chain info.
  *

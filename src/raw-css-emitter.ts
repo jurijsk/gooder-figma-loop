@@ -1,7 +1,7 @@
 /**
  * Emit `design_tokens_raw.css` from a `DesignTokens` JSON document.
  *
- * Pure data transformation — no Figma Plugin API, no network. The figma-loop plugin already produces an equivalent CSS file inside Figma (using `getCSSAsync` to resolve paint/text style CSS); this
+ * Pure data transformation — no Figma Plugin API, no network. The gooder-figma-loop plugin already produces an equivalent CSS file inside Figma (using `getCSSAsync` to resolve paint/text style CSS); this
  * Node-side emitter reproduces the same shape from the JSON payloads the plugin records, so we can refresh raw.css without round-tripping through Figma. Two consequences:
  *
  * 1. JSON is authoritative; raw.css is regenerated on demand via `npm run regen:raw-css`.

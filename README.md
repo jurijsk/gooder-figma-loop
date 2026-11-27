@@ -1,4 +1,4 @@
-# figma-loop
+# gooder-figma-loop
 
 Thin, typed Figma REST API client plus a small CLI, for turning a Figma design into Vue components. Covers the endpoints and workflows needed to keep a web app in sync with a Figma source of truth:
 
@@ -11,15 +11,15 @@ Thin, typed Figma REST API client plus a small CLI, for turning a Figma design i
 
 The Figma MCP `get_design_context` call is useful for screenshots and a rough layout sketch, but it drops a lot of structural information — notably icon geometry (returns opaque raster URLs), token bindings, and full node hierarchies. This package hits the REST API directly to pull accurate SVGs, real variable values, and component metadata, and applies a set of layer-naming conventions ([docs/conventions.md](docs/conventions.md)) to guide the translation. Figma's MCP server stays useful for lightweight context (for example resolving the selected node id, or taking a screenshot for visual reference), and `pull` uses it to refresh the token dump.
 
-Scope boundary: the CLI and `pull` never change a Figma file's design. The CLI writes only comments: `comments reply`, `react`, `unreact` and `delete`. The only route that changes the design is the plugin's script slot ([below](#script-slot-figma-execution)), which saves a checkpoint first. `figma-loop` also doesn't auto-generate Vue SFCs (yet); `plan` tells you what's needed and `lint` tells you what to clean up, but the actual Vue implementation is still authored by hand using the inventory the tool produces.
+Scope boundary: the CLI and `pull` never change a Figma file's design. The CLI writes only comments: `comments reply`, `react`, `unreact` and `delete`. The only route that changes the design is the plugin's script slot ([below](#script-slot-figma-execution)), which saves a checkpoint first. `gooder-figma-loop` also doesn't auto-generate Vue SFCs (yet); `plan` tells you what's needed and `lint` tells you what to clean up, but the actual Vue implementation is still authored by hand using the inventory the tool produces.
 
 ## Install & build
 
 Install it into the project that holds your Figma-to-Vue code:
 
 ```bash
-npm install --save-dev figma-loop
-npx figma-loop --help
+npm install --save-dev gooder-figma-loop
+npx gooder-figma-loop --help
 ```
 
 To build from source, clone the repository and run, in its root:
@@ -38,7 +38,7 @@ Generate a Figma personal access token at <https://www.figma.com/developers/api#
 
 Figma tokens use fine-grained scopes, ticked when the token is created. A scope never widens access: the token's account must still be able to open the file. `pull` needs no token at all: it reads Figma through the MCP server.
 
-**When a scope is missing**, Figma refuses the request with HTTP 403 and names the scope. figma-loop then stops, exits with code 1, and says which scope the token lacks and how to make a new token with it. Commands that need other scopes keep working. A token that is wrong or has expired gets its own message; personal access tokens last at most 90 days.
+**When a scope is missing**, Figma refuses the request with HTTP 403 and names the scope. gooder-figma-loop then stops, exits with code 1, and says which scope the token lacks and how to make a new token with it. Commands that need other scopes keep working. A token that is wrong or has expired gets its own message; personal access tokens last at most 90 days.
 
 #### Required
 
@@ -69,11 +69,11 @@ No command uses these yet. They are worth granting now, so that a new feature do
 | `library_assets:read`, `team_library_content:read`    | Library and team-wide catalogs: components, component sets and styles published from any file in a team (`/v1/teams/:team_id/{components,component_sets,styles}`) |
 | `folders:read`, `folder_metadata:read`                | Finding files in a folder by name instead of pasting links                                                                                                        |
 | `file_dev_resources:read`, `file_dev_resources:write` | Dev Mode links on layers, to link a Figma frame to the code or page that implements it, and back                                                                  |
-| `webhooks:read`, `webhooks:write`                     | Figma notifying of new comments instead of figma-loop asking. It needs an address Figma can reach from the internet.                                              |
+| `webhooks:read`, `webhooks:write`                     | Figma notifying of new comments instead of gooder-figma-loop asking. It needs an address Figma can reach from the internet.                                              |
 
 #### Not available, or not needed
 
-- **Enterprise plan only:** `file_variables:read` (the `variables` command → `getLocalVariables`), `library_analytics:read` and every `org:*` scope. On other plans Figma does not offer them, and `variables` returns HTTP 403; use the figma-loop plugin's `tmp/figma_dump.json` as the source of variables instead.
+- **Enterprise plan only:** `file_variables:read` (the `variables` command → `getLocalVariables`), `library_analytics:read` and every `org:*` scope. On other plans Figma does not offer them, and `variables` returns HTTP 403; use the gooder-figma-loop plugin's `tmp/figma_dump.json` as the source of variables instead.
 - **Being phased out:** `files:read`, `projects:read` and `project_metadata:read`. The `folders:*` scopes replace the last two.
 
 Of the write scopes, only `file_comments:write` is used, and none of the write scopes above can change or delete a design. Figma renames scopes occasionally: older docs used `files:read` for what the UI now calls `file_content:read`. If a name in the token-creation UI doesn't match this section, match by description rather than exact string and update this doc.
@@ -83,7 +83,7 @@ Of the write scopes, only `file_comments:write` is used, and none of the write s
 Figma gates some endpoints behind paid plans. These apply regardless of scope:
 
 - **Files, images, components, styles** — work on any plan as long as your Figma account can open the file in the Figma UI.
-- **`/v1/files/:key/variables/local`** (the `variables` command) — requires the `file_variables:read` scope, which Figma only exposes to Enterprise-plan accounts. On non-Enterprise accounts the scope isn't selectable when creating a token, and a token without it returns `403: Invalid scope(s) … This endpoint requires the file_variables:read scope`. If you're not on Enterprise, skip the `variables` command entirely and use `figma_dump.json`, written by `pull` or the figma-loop plugin, as the source of variables. If the project also keeps a token stylesheet at `public/css/design_tokens.css`, `lint` parses it automatically for color suggestions — no variables API needed.
+- **`/v1/files/:key/variables/local`** (the `variables` command) — requires the `file_variables:read` scope, which Figma only exposes to Enterprise-plan accounts. On non-Enterprise accounts the scope isn't selectable when creating a token, and a token without it returns `403: Invalid scope(s) … This endpoint requires the file_variables:read scope`. If you're not on Enterprise, skip the `variables` command entirely and use `figma_dump.json`, written by `pull` or the gooder-figma-loop plugin, as the source of variables. If the project also keeps a token stylesheet at `public/css/design_tokens.css`, `lint` parses it automatically for color suggestions — no variables API needed.
 
 ### .env setup
 
@@ -104,12 +104,12 @@ The CLI does not read `.env` itself; the process that starts it has to provide t
 ```json
 {
   "scripts": {
-    "figma": "node --env-file-if-exists=.env node_modules/figma-loop/dist/cli.js"
+    "figma": "node --env-file-if-exists=.env node_modules/gooder-figma-loop/dist/cli.js"
   }
 }
 ```
 
-Then run `npm run figma -- <command> [options]`. The `--` separates npm's flags from the CLI's. Every `npx figma-loop <command>` example below works the same way through that script.
+Then run `npm run figma -- <command> [options]`. The `--` separates npm's flags from the CLI's. Every `npx gooder-figma-loop <command>` example below works the same way through that script.
 
 Alternatives:
 
@@ -121,7 +121,7 @@ export FIGMA_LOOP_TOKEN=<token>
 $env:FIGMA_LOOP_TOKEN = "<token>"
 
 # Per-call flag
-npx figma-loop <command> --token <token>
+npx gooder-figma-loop <command> --token <token>
 ```
 
 The library itself never reads `.env` files — keep env loading at the entry point (an npm script, a shell export, or your framework's runtime config).
@@ -129,41 +129,41 @@ The library itself never reads `.env` files — keep env loading at the entry po
 ## CLI
 
 ```text
-figma-loop <command> [options] [<url-or-ids>]
+gooder-figma-loop <command> [options] [<url-or-ids>]
 ```
 
 The last positional may be either a Figma URL (file key + node ids extracted automatically) or a comma-separated list of node ids. If neither a URL/ids nor the corresponding flags are provided, the CLI prompts when stdin is a TTY; in non-interactive environments it errors with a clear message.
 
 ```bash
 # Paste a Figma URL straight from the browser
-npx figma-loop export-svg --out app/assets/icons --transform auto \
+npx gooder-figma-loop export-svg --out app/assets/icons --transform auto \
   'https://www.figma.com/design/AbCdEfGhIjKlMnOpQrStUv/Example?node-id=87-3137'
 
 # Or just ids as a trailing positional
-npx figma-loop export-svg --out app/assets/icons --transform auto 87-3137
+npx gooder-figma-loop export-svg --out app/assets/icons --transform auto 87-3137
 
 # Or flags
-npx figma-loop export-svg --out app/assets/icons --transform auto --ids 94-11005,87-3137
+npx gooder-figma-loop export-svg --out app/assets/icons --transform auto --ids 94-11005,87-3137
 
 # Interactive — prompts on stderr when ids/file are missing
-npx figma-loop export-svg --out app/assets/icons --transform auto
+npx gooder-figma-loop export-svg --out app/assets/icons --transform auto
 #   → Enter Figma URL or node id(s): _
 
 # Dump the local variables (design tokens) as JSON
-npx figma-loop variables --out tmp/variables.json
+npx gooder-figma-loop variables --out tmp/variables.json
 
 # Fetch node subtrees as JSON. Style refs are rewritten in place from
 # REST's `<page>:<node>` form to canonical `S:<hash>`, so consumers can
 # look them up directly in `figma_dump.json`.
-npx figma-loop blueprint 750-2556
+npx gooder-figma-loop blueprint 750-2556
 
 # Dump catalogs
-npx figma-loop components
-npx figma-loop component-sets
-npx figma-loop styles
+npx gooder-figma-loop components
+npx gooder-figma-loop component-sets
+npx gooder-figma-loop styles
 
 # Lint a node subtree for design-token hygiene
-npx figma-loop lint 750-2556
+npx gooder-figma-loop lint 750-2556
 ```
 
 ### Commands
@@ -211,20 +211,20 @@ By default the Markdown report is written to `$FIGMA_LOOP_TEMP_DIR/<stamp>-lint-
 
 ```bash
 # Default: writes tmp/<stamp>-lint-<node-name>-<node-id>.md, prints the path
-npx figma-loop lint 'https://www.figma.com/design/<key>/<name>?node-id=750-2556'
-npx figma-loop lint 750-2556
+npx gooder-figma-loop lint 'https://www.figma.com/design/<key>/<name>?node-id=750-2556'
+npx gooder-figma-loop lint 750-2556
 
 # Print the report to stdout (for pipes, agents, CI)
-npx figma-loop lint --stdout 750-2556
+npx gooder-figma-loop lint --stdout 750-2556
 
 # Suppress rules that are too noisy right now
-npx figma-loop lint --suppress default-layer-name,unbound-fill 750-2556
+npx gooder-figma-loop lint --suppress default-layer-name,unbound-fill 750-2556
 
 # Use a specific token CSS (default is auto-detected public/css/design_tokens.css)
-npx figma-loop lint --palette path/to/tokens.css 750-2556
+npx gooder-figma-loop lint --palette path/to/tokens.css 750-2556
 
 # Skip palette loading entirely (no "Suggested: var(--…)" hints)
-npx figma-loop lint --no-palette 750-2556
+npx gooder-figma-loop lint --no-palette 750-2556
 ```
 
 **Color-token suggestions.** The `unbound-fill` / `unbound-stroke` rules compare the raw hex against the project's token palette. When the CLI finds a `public/css/design_tokens.css` (walking up from the current directory), each matching hex gets a trailing `Suggested: var(--token_name)` hint with up to two alternates, ranked semantic → `--ns_*` → `--base_*` (base tokens are marked by the `base_` infix; the "never consume base directly" rule is respected in the ordering). No Figma API call required — the palette is the committed CSS, which is also the source of truth for Vue components.
@@ -301,15 +301,15 @@ Output parity with `lint`: by default writes to `$FIGMA_LOOP_TEMP_DIR/<stamp>-pl
 
 ```bash
 # Default: writes tmp/<stamp>-plan-<node-name>-<node-id>.md, prints the path
-npx figma-loop plan 'https://www.figma.com/design/<key>/<name>?node-id=750-2556'
-npx figma-loop plan 750-2556
+npx gooder-figma-loop plan 'https://www.figma.com/design/<key>/<name>?node-id=750-2556'
+npx gooder-figma-loop plan 750-2556
 
 # Print the plan to stdout (for pipes, agents, CI)
-npx figma-loop plan --stdout 750-2556
+npx gooder-figma-loop plan --stdout 750-2556
 
 # Override the project roots the plan cross-references against
-npx figma-loop plan --components-dir packages/design-kit/components 750-2556
-npx figma-loop plan --global-css app/assets/css/app.css 750-2556
+npx gooder-figma-loop plan --components-dir packages/design-kit/components 750-2556
+npx gooder-figma-loop plan --global-css app/assets/css/app.css 750-2556
 ```
 
 The tool auto-detects the project root by walking up from the current directory looking for a directory that contains both `app/` and `public/` — a Nuxt 4 app layout. `--components-dir` and `--global-css` override the defaults (`<root>/app/components` and `<root>/public/css/main.css`); the icons directory is always `<root>/app/assets/icons`.
@@ -339,9 +339,9 @@ Exit codes: `0` if nothing is missing, `1` if any row is `missing`. Compose with
 _SVG_ — the command goes in an XML processing instruction (which allows `--` freely, unlike comments); the rest in a comment:
 
 ```xml
-<?figma-loop-run "npx figma-loop export-svg --ids 87:3137 --out ... --transform auto --debug" ?>
+<?figma-loop-run "npx gooder-figma-loop export-svg --ids 87:3137 --out ... --transform auto --debug" ?>
 <!--
-  Generated by figma-loop.
+  Generated by gooder-figma-loop.
   The <?figma-loop-run ...?> above is the exact shell command to regenerate this file.
   Figma: https://www.figma.com/design/<key>/?node-id=87-3137
   When:  2026-04-23T12:53:52.894Z
@@ -370,7 +370,7 @@ import {
 	transformSvg,
 	resolveExportName,
 	parseFigmaUrl,
-} from 'figma-loop';
+} from 'gooder-figma-loop';
 
 const client = createFigmaClient({
 	token: process.env.FIGMA_LOOP_TOKEN!,
@@ -403,7 +403,7 @@ const { svg, changes, warnings } = transformSvg(rawSvg, { node, styles }, { mode
 // gets reported once at its source-of-truth location with `instanceCount`
 // reflecting how many usages it affects. If the file fetch fails, `lintNodes`
 // rejects rather than degrading silently.
-import { lintNodes, renderReportMarkdown } from 'figma-loop';
+import { lintNodes, renderReportMarkdown } from 'gooder-figma-loop';
 const report = await lintNodes(client, 'ABC', ['750:2556'], { suppress: ['default-layer-name'] });
 console.log(renderReportMarkdown(report));
 for (const f of report.findings) {
@@ -416,7 +416,7 @@ for (const f of report.findings) {
 // Produce a Figma → Vue translation plan. The caller owns filesystem
 // observation (existing components / classes / icons) so `runPlanOnResponse`
 // stays pure and testable.
-import { planNodes, renderPlanMarkdown } from 'figma-loop';
+import { planNodes, renderPlanMarkdown } from 'gooder-figma-loop';
 const plan = await planNodes(client, 'ABC', ['750:2556'], {
 	inspections: {
 		existingComponents: new Set(['ViewHeader', 'Button']),
@@ -440,8 +440,8 @@ Retry behavior: `429` (respecting `Retry-After`) and `5xx` retried up to 3 attem
 `pull` refreshes `figma_dump.json`, and with `--raw-css <path>` its raw CSS mirror, without the plugin and without a token. It runs the plugin's dump code inside Figma through `use_figma`, the tool of Figma's remote MCP server that executes Plugin API code. That server admits only allowlisted MCP clients (VS Code, Cursor, Claude Code and the like), so `pull` cannot call it itself; an agent connected to it does, following what `pull` prints.
 
 ```bash
-npx figma-loop pull 'https://www.figma.com/design/<key>/<name>'   # first run without FIGMA_FILE_KEY
-npx figma-loop pull --raw-css public/css/design_tokens_raw.css
+npx gooder-figma-loop pull 'https://www.figma.com/design/<key>/<name>'   # first run without FIGMA_FILE_KEY
+npx gooder-figma-loop pull --raw-css public/css/design_tokens_raw.css
 ```
 
 Each run either finishes (`DONE`, with a summary of what changed) or prints the next step:
@@ -449,10 +449,10 @@ Each run either finishes (`DONE`, with a summary of what changed) or prints the 
 ```text
 NEXT STEP (round 1): call the Figma MCP tool `use_figma` with
   fileKey:     <key>
-  description: figma-loop pull, round 1 (read-only)
+  description: gooder-figma-loop pull, round 1 (read-only)
   code:        the full contents of tmp/figma-loop-pull/request-1.js (9.7 KB), unchanged
 Save the tool's result, unchanged, to tmp/figma-loop-pull/result-1.json — or, if the tool reports an error, its error text.
-Then run `figma-loop pull` again.
+Then run `gooder-figma-loop pull` again.
 ```
 
 How it works:
@@ -482,7 +482,7 @@ It exports paint / text / effect / grid **styles** in the same JSON as the varia
 ### Build
 
 ```bash
-npm install            # in the figma-loop repository
+npm install            # in the gooder-figma-loop repository
 npm run build:plugin
 ```
 
@@ -491,8 +491,8 @@ Compiles `plugin/plugin.ts` → `plugin/dist/plugin.js`. The full `build` script
 ### Run (in Figma)
 
 1. Open the Figma desktop app and the file you want to export from.
-2. **Plugins → Development → Import plugin from manifest…** → pick `plugin/manifest.json`: in a project that installed the package, `node_modules/figma-loop/plugin/manifest.json`, which runs the prebuilt plugin; in a clone of the repository, the same path in it, which you can rebuild with your own script in the script slot. (One-time setup.)
-3. **Plugins → Development → figma-loop** opens the plugin's panel.
+2. **Plugins → Development → Import plugin from manifest…** → pick `plugin/manifest.json`: in a project that installed the package, `node_modules/gooder-figma-loop/plugin/manifest.json`, which runs the prebuilt plugin; in a clone of the repository, the same path in it, which you can rebuild with your own script in the script slot. (One-time setup.)
+3. **Plugins → Development → gooder-figma-loop** opens the plugin's panel.
 4. Click **Copy figma_dump.json** (the last row, a fallback for `pull`) → paste into `figma_dump.json` in `$FIGMA_LOOP_TEMP_DIR` (default `tmp/`).
 5. Click the CSS icon beside it → paste into the raw CSS file your project keeps (the path you give `pull --raw-css`).
 
@@ -513,7 +513,7 @@ It is the route for every change to the Figma file, because `use_figma` (the MCP
    - `export const figmaExecutionDescription = '<what it changes, in a sentence a designer can check>'` — shown above the button, after "Saves a checkpoint named `Before: <title>`, then".
 2. Don't save a checkpoint in the script: the plugin saves one, named `Before: <title>`, before every run.
 3. The script returns a summary of what it changed, with node, variable and style ids; the plugin shows it in its status line and logs it to the console.
-4. Run `npm run build:plugin` in the package, then ask the user to open the plugin (**Plugins → Development → figma-loop**), read what the panel says Run will do, click **Run:** `<title>` and report the message in the status line. The button runs a script once per opening of the plugin.
+4. Run `npm run build:plugin` in the package, then ask the user to open the plugin (**Plugins → Development → gooder-figma-loop**), read what the panel says Run will do, click **Run:** `<title>` and report the message in the status line. The button runs a script once per opening of the plugin.
 5. Check the result: `pull` for variables and styles, a read-only `use_figma` call or a screenshot for layers. Figma stores some numbers with less precision — 140% comes back as 139.9999976% — so compare with a small tolerance.
 6. Once the result is confirmed, delete the script file and rebuild the plugin; the build puts the empty placeholder back, and the Run button is disabled again.
 

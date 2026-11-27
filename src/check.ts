@@ -1,7 +1,7 @@
 /**
  * Prerequisites guard.
  *
- * Every figma-loop entry point that reads `process.env.FIGMA_*` or `figma_dump.json` calls `ensurePrerequisitesOrExit` before doing work. If a required file is missing, a stub is created at the
+ * Every gooder-figma-loop entry point that reads `process.env.FIGMA_*` or `figma_dump.json` calls `ensurePrerequisitesOrExit` before doing work. If a required file is missing, a stub is created at the
  * canonical path (so the user doesn't have to rename anything) and the process exits non-zero with instructions. Subsequent runs find the stub and surface the same "still a stub" message until the
  * user fills in real data.
  *
@@ -18,14 +18,14 @@ import { figmaLoopTempDir } from './design-tokens.js';
 export { DesignTokensStubError } from './design-tokens.js';
 
 const REPLACE_INSTRUCTIONS =
-	'replace by running `figma-loop pull` through an agent connected to Figma\'s MCP server, or the figma-loop plugin in Figma Desktop (Plugins → Development → figma-loop → "Copy figma_dump.json" → paste).';
+	'replace by running `gooder-figma-loop pull` through an agent connected to Figma\'s MCP server, or the gooder-figma-loop plugin in Figma Desktop (Plugins → Development → gooder-figma-loop → "Copy figma_dump.json" → paste).';
 
-const ENV_STUB_TEMPLATE = `# figma-loop — environment variables.
-# See packages/figma-loop/README.md for the full setup walkthrough.
+const ENV_STUB_TEMPLATE = `# gooder-figma-loop — environment variables.
+# See https://github.com/jurijsk/gooder-figma-loop#readme for the full setup walkthrough.
 
 # Personal access token from https://www.figma.com/developers/api#access-tokens
 # Required scope: file_content:read. Optional, Enterprise-only and not-yet-used
-# scopes: packages/figma-loop/README.md, "Scopes to grant".
+# scopes: https://github.com/jurijsk/gooder-figma-loop#readme, "Scopes to grant".
 FIGMA_LOOP_TOKEN=
 
 # File key from the Figma URL — the segment after /design/ before the next slash.
@@ -65,7 +65,7 @@ export interface PrereqStatus {
 }
 
 /**
- * Inspect the project for figma-loop prerequisites and create stubs for missing files. Pure-ish — does write to disk when stubs are needed, but doesn't print, throw, or exit. Caller decides what to
+ * Inspect the project for gooder-figma-loop prerequisites and create stubs for missing files. Pure-ish — does write to disk when stubs are needed, but doesn't print, throw, or exit. Caller decides what to
  * do with the result.
  */
 export function checkPrerequisites(req: PrereqRequirements = {}): PrereqStatus {
@@ -168,7 +168,7 @@ export function renderPrereqMessages(status: PrereqStatus, req: PrereqRequiremen
 
 	if (!ok) {
 		lines.push('');
-		lines.push('See packages/figma-loop/README.md for the full setup walkthrough.');
+		lines.push('See https://github.com/jurijsk/gooder-figma-loop#readme for the full setup walkthrough.');
 	}
 
 	return { lines, ok };

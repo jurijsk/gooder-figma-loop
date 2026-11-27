@@ -1,5 +1,5 @@
 {
-	"name": "figma-loop",
+	"name": "gooder-figma-loop",
 	"id": "figma-loop",
 	"api": "1.0.0",
 	"main": "dist/plugin.js",

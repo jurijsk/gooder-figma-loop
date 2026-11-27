@@ -1,5 +1,5 @@
 /**
- * `figma-loop pull` — refresh `figma_dump.json` from Figma without the plugin, through any agent connected to Figma's MCP server.
+ * `gooder-figma-loop pull` — refresh `figma_dump.json` from Figma without the plugin, through any agent connected to Figma's MCP server.
  *
  * Figma's remote MCP server admits only allowlisted clients, so this program cannot call it; an agent can. The command therefore runs in rounds: each run either finishes, or writes a snippet and
  * tells the agent to pass it to the MCP tool `use_figma`, save the result to a given file, and run the command again. The snippet (plugin/pull-entry.ts, bundled to dist/pull-snippet.js) builds the
@@ -121,7 +121,7 @@ async function proceed(state: PullState, opts: PullOptions, log: Log, now: () =>
 	const text = await readFile(resultPath, 'utf8');
 	const response = parsePullResult(text);
 	if (!response) {
-		log(`ERROR: ${rel(resultPath)} holds no figma-loop result. It starts with:`);
+		log(`ERROR: ${rel(resultPath)} holds no gooder-figma-loop result. It starts with:`);
 		log(`  ${text.trim().slice(0, 300).replace(/\s+/g, ' ')}`);
 		log(`If use_figma reported an error, fix its cause, call it again with the same code, save the new result to ${rel(resultPath)}, and run \`${opts.rerun}\` again.`);
 		return 1;
@@ -192,7 +192,7 @@ function printNextStep(state: PullState, codeLength: number, opts: PullOptions, 
 	const resultPath = join(pullDir(), `result-${state.round}.json`);
 	log(`NEXT STEP (round ${state.round}): call the Figma MCP tool \`use_figma\` with`);
 	log(`  fileKey:     ${state.fileKey}`);
-	log(`  description: figma-loop pull, round ${state.round} (read-only)`);
+	log(`  description: gooder-figma-loop pull, round ${state.round} (read-only)`);
 	log(`  code:        the full contents of ${rel(requestPath(state.round))} (${(codeLength / 1024).toFixed(1)} KB), unchanged`);
 	log(`Save the tool's result, unchanged, to ${rel(resultPath)} — or, if the tool reports an error, its error text.`);
 	log(`Then run \`${opts.rerun}\` again.`);
@@ -400,7 +400,7 @@ async function loadBundledSnippet(): Promise<string> {
 	try {
 		return await readFile(url, 'utf8');
 	} catch {
-		throw new Error(`The pull snippet is not built (${url.pathname}). Run \`npm run build --workspace figma-loop\`.`);
+		throw new Error(`The pull snippet is not built (${url.pathname}). Run \`npm run build\`.`);
 	}
 }
 

@@ -26,4 +26,4 @@ export async function figmaExecute(_selection: readonly SceneNode[]): Promise<st
 `;
 
 writeFileSync(target, stub);
-console.log('[figma-loop] scaffolded plugin/figma-execution.ts (no-op stub — was absent on this checkout)');
+console.log('[gooder-figma-loop] scaffolded plugin/figma-execution.ts (no-op stub — was absent on this checkout)');

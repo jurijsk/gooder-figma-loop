@@ -1,5 +1,5 @@
 /**
- * Design-tokens — load and resolve the JSON produced by the figma-loop plugin (packages/figma-loop/plugin/plugin.ts).
+ * Design-tokens — load and resolve the JSON produced by the gooder-figma-loop plugin (plugin/plugin.ts).
  *
  * The plugin writes `figma_dump.json` to the consumer's `$FIGMA_LOOP_TEMP_DIR` (default `tmp/`) — a flat record keyed by Figma's `VariableID:` / style `S:` strings — which is the deterministic ground
  * truth for "which `var(--…)` to emit for this Figma node binding." Lint, plan, and a future build step all consume this through a `TokenIndex`, so the same lookup powers all three.
@@ -91,7 +91,7 @@ export interface Component {
 export interface DesignTokens {
 	_generatedAt: string;
 	/**
-	 * Stable fingerprint over the emitted data (excludes `_generatedAt` and `_contentHash` themselves). Set by the figma-loop plugin so a JSON paste and CSS paste from the same run can be paired — the
+	 * Stable fingerprint over the emitted data (excludes `_generatedAt` and `_contentHash` themselves). Set by the gooder-figma-loop plugin so a JSON paste and CSS paste from the same run can be paired — the
 	 * CSS header carries `/* @figma-loop-content-hash <hash> *\/`, which must equal this value. Optional for backward-compat.
 	 */
 	_contentHash?: string;
@@ -220,9 +220,9 @@ export interface TokenIndex {
 }
 
 /**
- * Per-consumer temp directory — where figma-loop writes lint reports, plan reports, raw API dumps (`--keep`), and reads `figma_dump.json` from.
+ * Per-consumer temp directory — where gooder-figma-loop writes lint reports, plan reports, raw API dumps (`--keep`), and reads `figma_dump.json` from.
  *
- * Resolved against `process.cwd()`, so this still works once `figma-loop` is published and consumed from outside this repo. Override via the `FIGMA_LOOP_TEMP_DIR` env var (relative paths resolve
+ * Resolved against `process.cwd()`, so this still works once `gooder-figma-loop` is published and consumed from outside this repo. Override via the `FIGMA_LOOP_TEMP_DIR` env var (relative paths resolve
  * against cwd, absolute paths are honored as-is). Default: `tmp/`.
  */
 export function figmaLoopTempDir(): string {
@@ -230,7 +230,7 @@ export function figmaLoopTempDir(): string {
 	return resolve(process.cwd(), envDir && envDir.length > 0 ? envDir : 'tmp');
 }
 
-/** Path to the `figma_dump.json` the figma-loop plugin writes — derived from `figmaLoopTempDir()`, so it follows the same env-var override. */
+/** Path to the `figma_dump.json` the gooder-figma-loop plugin writes — derived from `figmaLoopTempDir()`, so it follows the same env-var override. */
 export function defaultDesignTokensPath(): string {
 	return resolve(figmaLoopTempDir(), 'figma_dump.json');
 }
@@ -259,7 +259,7 @@ export function loadDesignTokens(path?: string): DesignTokens {
 	const raw = readFileSync(target, 'utf8');
 	const parsed = JSON.parse(raw) as DesignTokens & { _stub?: boolean; _instructions?: string };
 	if (parsed._stub) {
-		throw new DesignTokensStubError(target, parsed._instructions ?? 'replace by running the figma-loop plugin in Figma Desktop.');
+		throw new DesignTokensStubError(target, parsed._instructions ?? 'replace by running the gooder-figma-loop plugin in Figma Desktop.');
 	}
 	return parsed as DesignTokens;
 }

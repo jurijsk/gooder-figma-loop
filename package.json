@@ -1,5 +1,5 @@
 {
-	"name": "figma-loop",
+	"name": "gooder-figma-loop",
 	"version": "0.1.0",
 	"description": "Typed Figma REST API client, CLI and Figma plugin that keep a web app's components and design tokens in step with a Figma file",
 	"keywords": [
@@ -16,17 +16,17 @@
 	"author": "Jurijs Kovzels",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/jurijsk/figma-loop.git"
+		"url": "git+https://github.com/jurijsk/gooder-figma-loop.git"
 	},
-	"homepage": "https://github.com/jurijsk/figma-loop#readme",
+	"homepage": "https://github.com/jurijsk/gooder-figma-loop#readme",
 	"bugs": {
-		"url": "https://github.com/jurijsk/figma-loop/issues"
+		"url": "https://github.com/jurijsk/gooder-figma-loop/issues"
 	},
 	"engines": {
 		"node": ">=24.20"
 	},
 	"bin": {
-		"figma-loop": "./dist/cli.js"
+		"gooder-figma-loop": "./dist/cli.js"
 	},
 	"files": [
 		"dist",

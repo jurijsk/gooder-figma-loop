@@ -241,7 +241,7 @@ describe('unknown-token-binding rule', () => {
 		const findings = findFor(report.findings);
 		expect(findings).toHaveLength(1);
 		expect(findings[0]?.title).toBe('Unknown variable binding');
-		expect(findings[0]?.message).toContain('Re-run the figma-loop plugin');
+		expect(findings[0]?.message).toContain('Re-run the gooder-figma-loop plugin');
 	});
 
 	it('translates REST <page>:<node> style refs to S:<hash> via the file styles map (no finding when known)', () => {

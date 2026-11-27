@@ -11,7 +11,7 @@ const FRAME_NODE_ID = process.env.FIGMA_LOOP_LIVE_FRAME_ID ?? '';
 const ICON_NODE_ID = process.env.FIGMA_LOOP_LIVE_ICON_ID ?? '';
 const configured = Boolean(token && fileKey && FRAME_NODE_ID && ICON_NODE_ID);
 
-describe.skipIf(!configured)('figma-loop e2e (hits live Figma REST API)', () => {
+describe.skipIf(!configured)('gooder-figma-loop e2e (hits live Figma REST API)', () => {
 	const client = createFigmaClient({ token: token!, fileKey: fileKey! });
 
 	let workDir: string;
@@ -77,7 +77,7 @@ describe.skipIf(!configured)('figma-loop e2e (hits live Figma REST API)', () => 
 	});
 });
 
-describe.skipIf(configured)('figma-loop e2e (skipped — no env)', () => {
+describe.skipIf(configured)('gooder-figma-loop e2e (skipped — no env)', () => {
 	it('skipped because FIGMA_LOOP_TOKEN, FIGMA_LOOP_LIVE_FILE_KEY, FIGMA_LOOP_LIVE_FRAME_ID or FIGMA_LOOP_LIVE_ICON_ID is not set', () => {
 		expect(true).toBe(true);
 	});

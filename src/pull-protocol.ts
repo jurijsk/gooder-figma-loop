@@ -1,4 +1,4 @@
-// The exchange between `figma-loop pull` (Node) and the snippet it hands to an agent, which runs it
+// The exchange between `gooder-figma-loop pull` (Node) and the snippet it hands to an agent, which runs it
 // through Figma's MCP tool `use_figma`. The snippet builds the whole dump inside Figma, then answers
 // with only the sections whose hash differs from the local dump's, cut into chunks that fit the
 // tool's 20 KB result limit. Bundled into that snippet, so no Node or Figma APIs here.
