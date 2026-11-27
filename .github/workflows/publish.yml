@@ -2,7 +2,9 @@ name: Publish to npm
 
 # Runs when a version tag such as v0.2.0 is pushed. npm trusts this workflow
 # (trusted publishing, set up in the package's settings on npmjs.com), so no
-# npm token is stored in the repository.
+# npm token is stored in the repository. The trusted publisher may only stage:
+# the version waits on npmjs.com until a maintainer approves it with 2FA
+# (npm stage list, then npm stage approve <stage-id>).
 on:
   push:
     tags: ['v*']
@@ -25,4 +27,4 @@ jobs:
       - run: npm ci
       - name: Check the tag matches package.json
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: npm publish --provenance --access public
+      - run: npm stage publish . --provenance --access public
