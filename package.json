@@ -1,6 +1,6 @@
 {
 	"name": "gooder-figma-loop",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Typed Figma REST API client, CLI and Figma plugin that keep a web app's components and design tokens in step with a Figma file",
 	"keywords": [
 		"figma",
