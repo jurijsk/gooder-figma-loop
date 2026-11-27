@@ -26,7 +26,7 @@
 		"node": ">=24.20"
 	},
 	"bin": {
-		"gooder-figma-loop": "./dist/cli.js"
+		"gooder-figma-loop": "dist/cli.js"
 	},
 	"files": [
 		"dist",
